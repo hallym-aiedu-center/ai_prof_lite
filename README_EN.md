@@ -13,15 +13,18 @@ It uses a FastAPI-based web UI and a SQLite job queue, while media generation ta
 The dashboard shows connection status, lectures in progress, Ditto engine status, and recent jobs at a glance.
 
 <p align="center">
-  <img src="docs/images/dashboard.png" alt="AI Professor Lite dashboard" width="100%">
+  <img width="1896" height="945" alt="image" src="https://github.com/user-attachments/assets/3867a8de-b836-4bd9-b1a2-2b4d317099a4" />
+
 </p>
 
 The lecture detail page shows the current generation stage and progress. After completion, outputs such as PPTX, the final lecture MP4, narration WAV, and Quiz JSON can be downloaded. Both desktop and mobile UIs are supported.
 
 <table>
   <tr>
-    <td width="72%"><img src="docs/images/lecture-progress-desktop.png" alt="Lecture generation progress - desktop"></td>
-    <td width="28%"><img src="docs/images/lecture-progress-mobile.png" alt="Lecture generation progress - mobile"></td>
+    <td width="72%"><img width="1891" height="943" alt="image" src="https://github.com/user-attachments/assets/49d8a037-bf64-44da-be0d-ddbe6a101690" />
+</td>
+    <td width="28%"><img width="883" height="937" alt="image" src="https://github.com/user-attachments/assets/97ae9516-1365-4f0d-9407-7c5371dc6d98" />
+</td>
   </tr>
   <tr>
     <td align="center"><sub>Desktop lecture detail / generation progress</sub></td>
