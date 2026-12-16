@@ -13,15 +13,18 @@ AI Professor Lite 是一款自托管的课程制作应用，可在一个工作�
 在仪表板中可以一览连接状态、正在生成的课程、Ditto 引擎状态和最近任务。
 
 <p align="center">
-  <img src="docs/images/dashboard.png" alt="AI Professor Lite 仪表板" width="100%">
+  <img width="1893" height="949" alt="image" src="https://github.com/user-attachments/assets/dd1366de-388a-46d6-9c9f-0a9ab76cd0d4" />
+
 </p>
 
 在课程详情页面可以查看当前生成 stage 和进度。生成完成后，可以下载 PPTX、最终课程 MP4、narration WAV、Quiz JSON 等输出文件。桌面端和移动端 UI 均受支持。
 
 <table>
   <tr>
-    <td width="72%"><img src="docs/images/lecture-progress-desktop.png" alt="课程生成进度 - 桌面端"></td>
-    <td width="28%"><img src="docs/images/lecture-progress-mobile.png" alt="课程生成进度 - 移动端"></td>
+    <td width="72%"><img width="1888" height="943" alt="image" src="https://github.com/user-attachments/assets/4afb8932-1631-4aad-9630-e5f5d2fa488f" />
+</td>
+    <td width="28%"><img width="878" height="939" alt="image" src="https://github.com/user-attachments/assets/3fc2d556-d143-47cc-bb02-b3ce33232739" />
+</td>
   </tr>
   <tr>
     <td align="center"><sub>桌面端课程详情 / 生成进度</sub></td>
