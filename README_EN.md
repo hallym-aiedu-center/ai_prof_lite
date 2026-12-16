@@ -57,17 +57,9 @@ AI Professor Lite combines generated PPT/slides, TTS audio (`narration.wav`), an
 
 AI Professor Preview: [https://aiproflite.k-university.ai/](https://aiproflite.k-university.ai/)
 
-Test account:
-- Email: `test@mentorix.kr`
-- Password: `Test00**`
-
 Moodle Integration Plugin: [Link coming soon]
 
-Generated Video Preview (LMS): https://ailms.k-university.ai/login/index.php
-
-Test account:
-- Username: `testuser`
-- Password: `Test00**`
+Generated Video Preview: https://ailms.k-university.ai/login/index.php
 
 ---
 
@@ -135,12 +127,8 @@ The application and Ditto run in the same Python 3.10 environment.
 Docker installation is based on `setup.sh` or `setup_en.sh`.
 
 ```bash
-git clone https://github.com/hallym-aiedu-center/ai_prof_lite.git ai_prof_lite
+git clone https://github.com/hallym-aied/AI_Prof_lite.git ai_prof_lite
 cd ai_prof_lite
-
-chmod +x setup.sh
-./setup.sh
-
 
 chmod +x setup.sh
 ./setup.sh

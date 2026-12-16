@@ -1,0 +1,326 @@
+{% extends "base.html" %}
+{% block title %}{{ t('studio.title') }} | AI Professor Lite{% endblock %}
+{% block header_title %}{{ t('studio.title') }}{% endblock %}
+{% block header_subtitle %}Canvas · {{ t('studio.title') }}{% endblock %}
+{% block content %}
+{% from 'shared/_management.html' import pagination, empty with context %}
+{% set console_mode = 'quiz' if console_mode == 'quiz' else 'video' %}
+<link rel="stylesheet" href="/static/management.css?v=20261014-1">
+<div class="mg-app mx-auto w-full max-w-6xl min-w-0 space-y-6" id="local-studio" data-i18n='{{ {"current": t("studio.js.current"), "choose": t("studio.js.choose"), "error": t("studio.js.error"), "required": t("studio.js.required"), "questions_suffix": t("studio.js.questions_suffix"), "invalid_course": t("studio.js.invalid_course"), "applied": t("studio.js.applied"), "hide_confirm": t("studio.js.hide_confirm"), "published": t("studio.js.published"), "quiz_imported": t("studio.js.quiz_imported"), "uploaded": t("studio.js.uploaded"), "saved": t("studio.js.saved"), "quiz_list": t("studio.quiz_list"), "quiz_list_help": t("studio.quiz_list_help"), "select_all": t("studio.select_all"), "selected_count": t("studio.selected_count"), "delete_selected": t("studio.delete_selected"), "select_item": t("studio.select_item"), "video_empty": t("studio.video_empty"), "quiz_empty": t("studio.quiz_empty"), "loading": t("studio.loading"), "source_ai": t("studio.source_ai"), "source_upload": t("studio.source_upload"), "source_api": t("studio.source_api"), "preview_unavailable": t("studio.preview_unavailable"), "video_delete_confirm": t("studio.video_delete_confirm"), "quiz_delete_confirm": t("studio.quiz_delete_confirm"), "delete_done": t("studio.delete_done"), "delete_failed": t("studio.delete_failed"), "quiz_details": t("studio.quiz_details"), "edit_quiz": t("studio.edit_quiz"), "close": t("studio.close"), "linked_quiz": t("studio.linked_quiz"), "answer": t("studio.answer"), "editable_quiz": t("management.quiz_editable")} | tojson | forceescape }}' data-course="{{ selected_course or '' }}" data-csrf="{{ csrf_token }}"
+     data-resource-link-id="{{ selected_resource_link.resource_link_id if selected_resource_link else '' }}" data-mode="{{ console_mode }}">
+  <header class="mg-header">
+    <div><h1>{{ t('studio.title') }}</h1><p>{{ t('studio.intro') }}</p></div>
+    <div class="mg-header-actions">
+      <button type="button" class="mg-button" data-console-open="quizzes"{% if console_mode != 'quiz' %} hidden{% endif %}>+ {{ t('studio.quizzes') }}</button>
+      <button type="button" class="mg-button mg-button-primary" data-console-open="publish"{% if console_mode != 'video' %} hidden{% endif %}>+ {{ t('management.add_video') }}</button>
+    </div>
+  </header>
+
+  <div class="mg-panel mg-course-panel">
+    <label for="select-course" class="block text-sm font-semibold text-slate-900">{{ t('studio.search') }}</label>
+    <div class="mg-course-controls">
+      <div class="mg-course-search">
+        <div id="local-course-picker" class="studio-course-picker">
+          <input id="select-course" type="text" class="block w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm"
+                 value="" placeholder="강좌명, Canvas ID 또는 Resource Link ID 검색" autocomplete="off"
+                 role="combobox" aria-autocomplete="list" aria-haspopup="listbox" aria-expanded="false"
+                 aria-controls="local-course-options" aria-describedby="local-course-help">
+          <button type="button" id="local-course-clear" class="studio-course-clear"
+                  aria-label="{{ t('studio.clear_search') }}" title="{{ t('studio.clear_search') }}" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke-linecap="round"></path></svg>
+          </button>
+          <button type="button" id="local-course-toggle" class="studio-course-toggle"
+                  aria-label="{{ t('studio.open_courses') }}" aria-controls="local-course-options" aria-expanded="false" tabindex="-1">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 9 6 6 6-6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+          </button>
+          <div id="local-course-dropdown" class="studio-course-dropdown" hidden>
+            <ul id="local-course-options" class="studio-course-options" role="listbox" aria-label="{{ t('studio.search') }}">
+              {% for course in courses %}
+                {% if course.resource_links %}
+                  {% for link in course.resource_links %}
+                  <li id="local-course-option-{{ course.id }}{% if not loop.first %}-{{ loop.index0 }}{% endif %}" class="studio-course-option" role="option"
+                      data-course-option="{{ course.id }}" data-context-id="{{ course.context_id }}"
+                      data-resource-link-id="{{ link.resource_link_id }}"
+                      aria-selected="{{ 'true' if course.id == selected_course and selected_resource_link and selected_resource_link.resource_link_id == link.resource_link_id else 'false' }}">
+                    <span class="studio-course-title">{{ course.title }}{% if link.title %} · {{ link.title }}{% endif %}</span>
+                    <span class="studio-course-id">Canvas ID: {{ course.context_id }}</span>
+                    <span class="studio-course-id">Resource Link ID: {{ link.resource_link_id }}</span>
+                  </li>
+                  {% endfor %}
+                {% else %}
+                  <li id="local-course-option-{{ course.id }}" class="studio-course-option" role="option"
+                      data-course-option="{{ course.id }}" data-context-id="{{ course.context_id }}"
+                      data-resource-link-id="" aria-selected="{{ 'true' if course.id == selected_course else 'false' }}">
+                    <span class="studio-course-title">{{ course.title }}</span>
+                    <span class="studio-course-id">Canvas ID: {{ course.context_id }}</span>
+                    <span class="studio-course-id">Resource Link ID: 아직 LTI 연결 없음</span>
+                  </li>
+                {% endif %}
+              {% endfor %}
+            </ul>
+            <p id="local-course-no-results" class="studio-course-empty" role="status" hidden>{{ t('studio.no_matches') }}</p>
+          </div>
+        </div>
+      </div>
+      <div class="mg-course-actions">
+        <button type="button" id="local-course-apply" class="studio-action studio-action-primary" {% if not courses %}disabled{% endif %}>{{ t('studio.apply') }}</button>
+        <button type="button" id="local-course-hide" class="studio-action studio-action-danger" {% if not selected_course %}disabled{% endif %}>{{ t('studio.hide') }}</button>
+      </div>
+    </div>
+    <p id="local-course-help" class="mg-course-help text-xs text-slate-500">{{ t('studio.help') }}</p>
+    {% set applied_course = courses | selectattr('id', 'equalto', selected_course) | list | first %}
+    <p id="local-selected-course" class="studio-selected-course" role="status" aria-live="polite" aria-atomic="true"
+       data-selected="{{ 'true' if applied_course else 'false' }}">{% if applied_course %}{{ t('studio.js.current') }}{{ applied_course.title }} · Canvas ID: {{ applied_course.context_id }}{% if selected_resource_link %} · Resource Link ID: {{ selected_resource_link.resource_link_id }}{% else %} · Resource Link ID: 미등록{% endif %}{% else %}{{ t('studio.js.choose') }}{% endif %}</p>
+    <div id="local-course-data" hidden>
+      {% for course in courses %}<span data-course-id="{{ course.id }}" data-course-title="{{ course.title }}" data-context-id="{{ course.context_id }}" data-course-label="{{ course.title }} ({{ course.context_id }})"></span>{% endfor %}
+    </div>
+    {% if hidden_courses %}
+    <details class="mt-4 rounded-xl border border-slate-200 p-3">
+      <summary class="cursor-pointer text-sm font-medium">{{ t('studio.restore') }} ({{ hidden_courses|length }})</summary>
+      <div class="mt-3 flex flex-wrap gap-2">
+        {% for course in hidden_courses %}
+        <button type="button" class="studio-action studio-action-secondary local-course-restore" data-course-id="{{ course.id }}">{{ course.title }} · {{ t('studio.restore') }}</button>
+        {% endfor %}
+      </div>
+    </details>
+    {% endif %}
+    {% if not courses %}<p class="mt-3 text-sm text-slate-500">{{ t('studio.empty') }}</p>{% endif %}
+  </div>
+
+  <section class="mg-stats" aria-label="{{ t('management.loaded_summary') }}">
+    <div class="mg-stat"><span>{{ t('management.loaded_videos') }}</span><strong id="local-summary-videos">—</strong></div>
+    <div class="mg-stat"><span>{{ t('management.loaded_quizzes') }}</span><strong id="local-summary-quizzes">—</strong></div>
+    <div class="mg-stat"><span>{{ t('management.loaded_questions') }}</span><strong id="local-summary-questions">—</strong></div>
+    <div class="mg-stat is-teal"><span>{{ t('management.linked_quizzes') }}</span><strong id="local-summary-linked">—</strong></div>
+  </section>
+
+  <nav class="studio-console-tabs" role="tablist" aria-label="{{ t('studio.title') }}">
+    <button type="button" id="local-tab-videos" class="local-tab studio-console-tab{% if console_mode == 'video' %} is-active{% endif %}" data-panel="videos" role="tab" aria-controls="local-videos" aria-selected="{{ 'true' if console_mode == 'video' else 'false' }}" tabindex="{{ 0 if console_mode == 'video' else -1 }}"{% if console_mode != 'video' %} hidden{% endif %}>{{ t('studio.videos') }}</button>
+    <button type="button" id="local-tab-publish" class="local-tab studio-console-tab" data-panel="publish" role="tab" aria-controls="local-publish" aria-selected="false" tabindex="-1"{% if console_mode != 'video' %} hidden{% endif %}>{{ t('studio.publish') }}</button>
+    <button type="button" id="local-tab-quiz-library" class="local-tab studio-console-tab{% if console_mode == 'quiz' %} is-active{% endif %}" data-panel="quiz-library" role="tab" aria-controls="local-quiz-library" aria-selected="{{ 'true' if console_mode == 'quiz' else 'false' }}" tabindex="{{ 0 if console_mode == 'quiz' else -1 }}"{% if console_mode != 'quiz' %} hidden{% endif %}>{{ t('studio.quiz_list') }}</button>
+    <button type="button" id="local-tab-quizzes" class="local-tab studio-console-tab" data-panel="quizzes" role="tab" aria-controls="local-quizzes" aria-selected="false" tabindex="-1"{% if console_mode != 'quiz' %} hidden{% endif %}>{{ t('studio.quizzes') }}</button>
+    <button type="button" id="local-tab-students" class="local-tab studio-console-tab" data-panel="students" role="tab" aria-controls="local-students" aria-selected="false" tabindex="-1">{{ t('studio.students') }}</button>
+  </nav>
+
+  <p id="local-status" role="status" aria-live="polite" class="text-sm text-slate-700"></p>
+
+  <section id="local-videos" class="local-panel mg-panel min-w-0 space-y-4" role="tabpanel" aria-labelledby="local-tab-videos" tabindex="0"{% if console_mode != 'video' %} hidden{% endif %}>
+    <div class="studio-section-header">
+      <div>
+      <h2 class="text-lg font-semibold text-slate-900">{{ t('studio.video_title') }}</h2>
+      <p class="mt-1 text-sm text-slate-500">{{ t('studio.video_help') }}</p>
+      </div>
+      <span id="local-video-count" class="studio-count-badge">0</span>
+    </div>
+    <div id="local-video-manager" data-list-i18n='{{ {"results": t("management.results"), "page_of": t("management.page_of"), "page": t("management.page")} | tojson | forceescape }}'>
+      <div class="mg-filterbar" role="search" aria-label="{{ t('management.content_search') }}">
+        <div class="mg-search"><label class="mg-sr-only" for="local-video-search">{{ t('management.title_search') }}</label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><input id="local-video-search" type="search" maxlength="200" class="mg-input" placeholder="{{ t('management.title_search') }}"></div>
+        <div class="mg-filter"><label class="mg-sr-only" for="local-video-filter">{{ t('management.video_filter') }}</label><select id="local-video-filter" class="mg-input"><option value="">{{ t('management.video_filter') }}</option><option value="ai">{{ t('studio.source_ai') }}</option><option value="upload">{{ t('studio.source_upload') }}</option><option value="api">{{ t('studio.source_api') }}</option></select></div>
+        <button type="button" class="mg-button" data-console-refresh>{{ t('management.refresh') }}</button>
+      </div>
+      <div class="mg-caption"><span id="local-video-results" role="status" aria-live="polite"></span><span>{{ t('management.latest_kst') }}</span></div>
+      <div id="local-video-loading" class="mg-loading" role="status" hidden>{{ t('studio.loading') }}</div>
+    <div class="studio-library-toolbar">
+      <label class="studio-select-all"><input type="checkbox" id="local-video-select-all" disabled> {{ t('management.select_page') }}</label>
+      <span id="local-video-selected-count" class="studio-selection-count" aria-live="polite">{{ t('studio.selected_count', count=0) }}</span>
+      <button type="button" id="local-video-delete" class="studio-action studio-action-danger" disabled>{{ t('studio.delete_selected') }}</button>
+    </div>
+    <div id="local-video-list" class="studio-media-grid"></div>
+      {{ empty('local-video', t('studio.video_empty'), '+ ' ~ t('management.add_video'), 'publish') }}
+      {{ pagination('local-video') }}
+    </div>
+  </section>
+
+  <section id="local-publish" class="local-panel mg-panel min-w-0 space-y-5" role="tabpanel" aria-labelledby="local-tab-publish" tabindex="0" hidden>
+    <div class="studio-section-header"><div>
+      <h2 class="text-lg font-semibold text-slate-900">{{ t('studio.publish') }}</h2>
+      <p class="mt-1 text-sm text-slate-500">{{ t('studio.publish_help') }}</p>
+    </div><button type="button" class="mg-button" data-console-open="videos">← {{ t('studio.videos') }}</button></div>
+    <div class="rounded-xl border border-blue-200 bg-blue-50 p-4 sm:p-5">
+      <h3 class="font-semibold text-slate-900">{{ t('studio.ai_title') }}</h3>
+      <p class="mt-1 text-sm text-slate-600">{{ t('studio.ai_help') }}</p>
+      <div class="mt-3 flex flex-wrap items-end gap-3">
+        <div class="min-w-0 flex-1">
+          <label for="local-lecture-select" class="mb-1 block text-sm font-medium">{{ t('studio.lecture') }}</label>
+          <div id="local-lecture-picker" class="studio-course-picker">
+            <input id="local-lecture-select" type="text" class="studio-course-input block w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm"
+                   value="" placeholder="{{ t('studio.lecture_placeholder') }}" autocomplete="off"
+                   role="combobox" aria-autocomplete="list" aria-haspopup="listbox" aria-expanded="false" aria-controls="local-lecture-options">
+            <button type="button" id="local-lecture-clear" class="studio-course-clear"
+                    aria-label="{{ t('studio.clear_lecture_search') }}" title="{{ t('studio.clear_lecture_search') }}" hidden>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke-linecap="round"></path></svg>
+            </button>
+            <button type="button" id="local-lecture-toggle" class="studio-course-toggle"
+                    aria-label="{{ t('studio.open_lectures') }}" aria-controls="local-lecture-options" aria-expanded="false" tabindex="-1">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 9 6 6 6-6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+            </button>
+            <div id="local-lecture-dropdown" class="studio-course-dropdown" hidden>
+              <ul id="local-lecture-options" class="studio-course-options" role="listbox" aria-label="{{ t('studio.lecture') }}"></ul>
+              <p id="local-lecture-no-results" class="studio-course-empty" role="status" hidden>{{ t('studio.no_lecture_matches') }}</p>
+            </div>
+          </div>
+        </div>
+        <button type="button" id="local-ai-publish" class="studio-action studio-action-primary" disabled>{{ t('studio.ai_button') }}</button>
+      </div>
+      <div id="local-lecture-preview" class="studio-registration-preview" hidden></div>
+    </div>
+    <form id="local-upload-form" class="space-y-4 rounded-xl border border-slate-200 p-4 sm:p-5">
+      <h3 class="font-semibold text-slate-900">{{ t('studio.upload_title') }}</h3>
+      <label class="block text-sm font-medium">{{ t('studio.title_field') }}
+        <input class="mt-1 block w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm" name="title" required maxlength="200">
+      </label>
+      <label class="block text-sm font-medium">{{ t('studio.file') }}
+        <input class="mt-1 block w-full text-sm" name="file" type="file" accept="video/mp4,video/webm" required>
+      </label>
+      <div id="local-upload-preview" class="studio-registration-preview" hidden></div>
+      <button type="submit" class="studio-action studio-action-primary">{{ t('studio.upload') }}</button>
+    </form>
+  </section>
+
+  <section id="local-quiz-library" class="local-panel mg-panel min-w-0 space-y-4" role="tabpanel" aria-labelledby="local-tab-quiz-library" tabindex="0"{% if console_mode != 'quiz' %} hidden{% endif %}>
+    <div class="studio-section-header">
+      <div>
+        <h2 class="text-lg font-semibold text-slate-900">{{ t('studio.quiz_list') }}</h2>
+        <p class="mt-1 text-sm text-slate-500">{{ t('studio.quiz_list_help') }}</p>
+      </div>
+      <span id="local-quiz-count" class="studio-count-badge">0</span>
+    </div>
+    <div id="local-quiz-manager" data-list-i18n='{{ {"results": t("management.results"), "page_of": t("management.page_of"), "page": t("management.page")} | tojson | forceescape }}'>
+      <div class="mg-filterbar" role="search" aria-label="{{ t('management.content_search') }}">
+        <div class="mg-search"><label class="mg-sr-only" for="local-quiz-search">{{ t('management.title_search') }}</label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><input id="local-quiz-search" type="search" maxlength="200" class="mg-input" placeholder="{{ t('management.title_search') }}"></div>
+        <div class="mg-filter"><label class="mg-sr-only" for="local-quiz-filter">{{ t('management.quiz_filter') }}</label><select id="local-quiz-filter" class="mg-input"><option value="">{{ t('management.quiz_filter') }}</option><option value="linked">{{ t('studio.linked_quiz') }}</option><option value="editable">{{ t('management.quiz_editable') }}</option></select></div>
+        <button type="button" class="mg-button" data-console-refresh>{{ t('management.refresh') }}</button>
+      </div>
+      <div class="mg-caption"><span id="local-quiz-results" role="status" aria-live="polite"></span><span>{{ t('management.latest_kst') }}</span></div>
+      <div id="local-quiz-loading" class="mg-loading" role="status" hidden>{{ t('studio.loading') }}</div>
+    <div class="studio-library-toolbar">
+      <label class="studio-select-all"><input type="checkbox" id="local-quiz-select-all" disabled> {{ t('management.select_page') }}</label>
+      <span id="local-quiz-selected-count" class="studio-selection-count" aria-live="polite">{{ t('studio.selected_count', count=0) }}</span>
+      <button type="button" id="local-quiz-delete" class="studio-action studio-action-danger" disabled>{{ t('studio.delete_selected') }}</button>
+    </div>
+    <div id="local-quiz-list" class="studio-quiz-grid"></div>
+      {{ empty('local-quiz', t('studio.quiz_empty'), '+ ' ~ t('studio.quizzes'), 'quizzes') }}
+      {{ pagination('local-quiz') }}
+    </div>
+  </section>
+
+  <section id="local-quizzes" class="local-panel mg-panel min-w-0 space-y-4" role="tabpanel" aria-labelledby="local-tab-quizzes" tabindex="0" hidden>
+    <div class="studio-section-header"><div>
+      <h2 class="text-lg font-semibold text-slate-900">{{ t('studio.quizzes') }}</h2>
+      <p class="mt-1 text-sm text-slate-500">{{ t('studio.quiz_help') }}</p>
+    </div><button type="button" class="mg-button" data-console-open="quiz-library">← {{ t('studio.quiz_list') }}</button></div>
+    <div class="rounded-xl border border-blue-200 bg-blue-50 p-4 sm:p-5">
+      <h3 class="font-semibold text-slate-900">{{ t('studio.import_title') }}</h3>
+      <p class="mt-1 text-sm text-slate-600">{{ t('studio.import_help') }}</p>
+      <div class="mt-3 flex flex-wrap items-end gap-3">
+        <div class="min-w-0 flex-1">
+          <label for="local-generated-quiz-select" class="mb-1 block text-sm font-medium">{{ t('studio.my_quiz') }}</label>
+          <div id="local-quiz-picker" class="studio-course-picker">
+            <input id="local-generated-quiz-select" type="text" class="studio-course-input block w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm"
+                   value="" placeholder="{{ t('studio.quiz_placeholder') }}" autocomplete="off"
+                   role="combobox" aria-autocomplete="list" aria-haspopup="listbox" aria-expanded="false" aria-controls="local-quiz-options">
+            <button type="button" id="local-quiz-clear" class="studio-course-clear"
+                    aria-label="{{ t('studio.clear_quiz_search') }}" title="{{ t('studio.clear_quiz_search') }}" hidden>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke-linecap="round"></path></svg>
+            </button>
+            <button type="button" id="local-quiz-toggle" class="studio-course-toggle"
+                    aria-label="{{ t('studio.open_quizzes') }}" aria-controls="local-quiz-options" aria-expanded="false" tabindex="-1">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 9 6 6 6-6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+            </button>
+            <div id="local-quiz-dropdown" class="studio-course-dropdown" hidden>
+              <ul id="local-quiz-options" class="studio-course-options" role="listbox" aria-label="{{ t('studio.my_quiz') }}"></ul>
+              <p id="local-quiz-no-results" class="studio-course-empty" role="status" hidden>{{ t('studio.no_quiz_matches') }}</p>
+            </div>
+          </div>
+        </div>
+        <button type="button" id="local-import-quiz" class="studio-action studio-action-primary" disabled>{{ t('studio.import_button') }}</button>
+      </div>
+    </div>
+    <details class="rounded-xl border border-slate-200 p-4">
+      <summary class="cursor-pointer font-semibold">{{ t('studio.add_quiz') }}</summary>
+      <form id="local-quiz-form" class="mt-4 space-y-4">
+        <label class="block text-sm font-medium">{{ t('studio.title_field') }}
+          <input class="mt-1 block w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm" name="title" maxlength="200" required>
+        </label>
+        <label class="block text-sm font-medium">{{ t('studio.questions') }}
+          <textarea class="mt-1 block w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm" rows="7" name="questions" required placeholder='[{"question":"문제","choices":["A","B","C","D"],"answer_index":0,"explanation":"해설"}]'></textarea>
+        </label>
+        <button type="submit" class="studio-action studio-action-primary">{{ t('studio.save') }}</button>
+      </form>
+    </details>
+  </section>
+
+  <dialog id="local-quiz-editor" class="studio-quiz-editor" aria-labelledby="local-quiz-editor-title">
+    <form id="local-quiz-edit-form" class="space-y-4">
+      <div class="studio-section-header">
+        <h2 id="local-quiz-editor-title" class="text-lg font-semibold">{{ t('studio.edit_quiz') }}</h2>
+        <button type="button" id="local-quiz-edit-close" class="studio-action studio-action-secondary">{{ t('studio.close') }}</button>
+      </div>
+      <label class="block text-sm font-medium">{{ t('studio.title_field') }}
+        <input id="local-quiz-edit-title" class="mt-1 block w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm" name="title" maxlength="200" required>
+      </label>
+      <label class="block text-sm font-medium">{{ t('studio.questions') }}
+        <textarea id="local-quiz-edit-questions" class="mt-1 block w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm" name="questions" rows="10" required></textarea>
+      </label>
+      <p id="local-quiz-edit-error" class="text-sm text-rose-700" role="alert"></p>
+      <button type="submit" class="studio-action studio-action-primary">{{ t('studio.save') }}</button>
+    </form>
+  </dialog>
+
+  <section id="local-students" class="local-panel mg-panel min-w-0 space-y-4" role="tabpanel" aria-labelledby="local-tab-students" tabindex="0" data-i18n='{{ {"students_count": t("studio.learning.students_count"), "records_count": t("studio.learning.records_count"), "minute_unit": t("studio.learning.minute_unit"), "loading": t("studio.loading"), "load_failed": t("studio.learning.load_failed"), "choose_course": t("studio.js.required"), "video_empty": t("studio.learning.video_empty"), "grades_empty": t("studio.learning.grades_empty"), "copy": t("studio.learning.copy"), "copy_id": t("studio.learning.copy_id"), "copied": t("studio.learning.copied"), "copy_failed": t("studio.learning.copy_failed"), "name_missing": t("studio.learning.name_missing"), "points_unit": t("studio.learning.points_unit"), "not_submitted": t("studio.learning.not_submitted"), "submitted": t("studio.learning.submitted"), "legacy_submitted": t("studio.learning.legacy_submitted"), "legacy_record": t("studio.learning.legacy_record"), "sync_pending": t("studio.learning.sync_pending"), "sync_synced": t("studio.learning.sync_synced"), "sync_failed": t("studio.learning.sync_failed"), "sync_unknown": t("studio.learning.sync_unknown")} | tojson | forceescape }}' hidden>
+    <div>
+      <h2 class="text-lg font-semibold text-slate-900">{{ t('studio.student_title') }}</h2>
+      <p class="mt-1 text-sm text-slate-500">{{ t('studio.student_help') }}</p>
+    </div>
+    <div class="studio-learning-summary" aria-label="{{ t('studio.learning.summary') }}">
+      <div class="studio-learning-stat">
+        <p class="studio-learning-stat-label">{{ t('studio.learning.participants') }}</p>
+        <p class="studio-learning-stat-number"><strong id="local-learning-participants">—</strong><span>{{ t('studio.learning.student_unit') }}</span></p>
+      </div>
+      <div class="studio-learning-stat">
+        <p class="studio-learning-stat-label">{{ t('studio.learning.video_views') }}</p>
+        <p class="studio-learning-stat-number"><strong id="local-learning-views">—</strong><span>{{ t('studio.learning.record_unit') }}</span></p>
+      </div>
+      <div class="studio-learning-stat">
+        <p class="studio-learning-stat-label">{{ t('studio.completed') }}</p>
+        <p class="studio-learning-stat-number"><strong id="local-learning-completed">—</strong><span>{{ t('studio.learning.record_unit') }}</span></p>
+      </div>
+      <div class="studio-learning-stat">
+        <p class="studio-learning-stat-label">{{ t('studio.learning.total_time') }}</p>
+        <p class="studio-learning-stat-number"><strong id="local-learning-minutes">—</strong><span>{{ t('studio.learning.minute_unit') }}</span></p>
+      </div>
+    </div>
+    <p class="studio-learning-note">{{ t('studio.learning.summary_help') }}</p>
+    <div class="studio-learning-table-card">
+      <div class="studio-learning-table-heading">
+        <h3 id="local-learning-video-title">{{ t('studio.learning.video_title') }}</h3>
+        <span id="local-learning-student-count" class="studio-count-badge">—</span>
+      </div>
+      <div class="studio-learning-table-scroll" role="region" aria-labelledby="local-learning-video-title" tabindex="0">
+        <table class="studio-learning-table" aria-labelledby="local-learning-video-title">
+          <thead><tr><th scope="col">{{ t('studio.learning.student_id') }}</th><th scope="col" class="studio-learning-numeric">{{ t('studio.viewed') }}</th><th scope="col" class="studio-learning-numeric">{{ t('studio.completed') }}</th><th scope="col" class="studio-learning-numeric">{{ t('studio.learning.watch_time') }}</th></tr></thead>
+          <tbody id="local-student-list"><tr><td colspan="4" class="studio-learning-empty">{{ t('studio.loading') }}</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="studio-learning-table-card">
+      <div class="studio-learning-table-heading">
+        <h3 id="local-learning-grades-title">{{ t('studio.grades') }}</h3>
+        <span id="local-learning-grade-count" class="studio-count-badge">—</span>
+      </div>
+      <div class="studio-learning-table-scroll" role="region" aria-labelledby="local-learning-grades-title" tabindex="0">
+        <table class="studio-learning-table studio-learning-grade-table" aria-labelledby="local-learning-grades-title">
+          <thead><tr><th scope="col">{{ t('studio.learning.quiz_title') }}</th><th scope="col">{{ t('studio.student') }}</th><th scope="col" class="studio-learning-numeric">{{ t('studio.learning.score') }}</th><th scope="col">{{ t('studio.learning.status') }}</th></tr></thead>
+          <tbody id="local-grades"><tr><td colspan="4" class="studio-learning-empty">{{ t('studio.loading') }}</td></tr></tbody>
+        </table>
+      </div>
+      <p class="studio-learning-grade-note">{{ t('studio.learning.grades_help') }}</p>
+    </div>
+    <p id="local-learning-feedback" class="studio-learning-feedback" role="status" aria-live="polite" aria-atomic="true"></p>
+  </section>
+</div>
+
+<script defer src="/studio/console/course-picker.js?v=20261012-search-v4"></script>
+<script defer src="/static/management-list.js?v=20261013-1"></script>
+<script defer src="/static/mentorix_console_v8.js?v=20261014-mode-tabs"></script>
+{% endblock %}

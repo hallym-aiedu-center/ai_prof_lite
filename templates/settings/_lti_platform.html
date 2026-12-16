@@ -1,0 +1,7 @@
+{% macro platform_kind(item) -%}
+{{- 'blackboard' if (item.issuer | default('')).rstrip('/') == 'https://blackboard.com' else 'moodle' if '/mod/lti/' in (item.auth_url | default('')) or '/mod/lti/' in (item.jwks_url | default('')) else 'canvas' -}}
+{%- endmacro %}
+
+{% macro platform_name(item) -%}
+{{- {'canvas': 'Canvas', 'moodle': 'Moodle', 'blackboard': 'Blackboard'}[platform_kind(item)] -}}
+{%- endmacro %}

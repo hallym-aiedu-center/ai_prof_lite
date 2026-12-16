@@ -27,6 +27,22 @@ class BodyLimitMiddleware:
 
     def _max_bytes_for(self, scope) -> int:
         path = str(scope.get("path") or "/").rstrip("/") or "/"
+        studio_upload = path == "/studio/api/videos" or (
+            path.startswith("/api/studio/v1/courses/") and path.endswith("/videos")
+        )
+        studio_materials = path.startswith("/studio/api/videos/") and path.endswith(
+            "/materials"
+        )
+        if studio_upload or studio_materials:
+            from core.config import positive_int
+
+            materials = 5 * positive_int("STUDIO_MAX_MATERIAL_MB", 25) * 1024 * 1024
+            video = (
+                positive_int("STUDIO_MAX_VIDEO_MB", 512) * 1024 * 1024
+                if studio_upload
+                else 0
+            )
+            return video + materials + 1024 * 1024
         return self.path_limits.get(path, self.max_bytes)
 
     async def __call__(self, scope, receive, send):

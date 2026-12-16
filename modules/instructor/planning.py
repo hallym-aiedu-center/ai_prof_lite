@@ -12,9 +12,7 @@ from core.jobs.base import LeaseLost
 
 def utc_sql(dt: datetime) -> str:
     return (
-        dt.astimezone(timezone.utc)
-        .replace(tzinfo=None)
-        .strftime("%Y-%m-%d %H:%M:%S")
+        dt.astimezone(timezone.utc).replace(tzinfo=None).strftime("%Y-%m-%d %H:%M:%S")
     )
 
 

@@ -20,6 +20,13 @@ from core.body_limit import BodyLimitMiddleware
 from core.config import positive_int, session_secret
 from core.database.migrations import init_database
 from core.security_headers import SecurityHeadersMiddleware
+from core.lti.routes import router as canvas_lti_router
+from core.lti.settings_routes import router as canvas_lti_settings_router
+from core.lti.canvas_sync import start_canvas_sync, stop_canvas_sync
+from modules.mentorix_studio.routes import router as studio_router
+from modules.mentorix_studio.console import router as studio_console_router
+from modules.docs.web import router as textbooks_router
+from modules.mentorix_studio.schema import ensure_studio_schema
 from core.version import __version__
 from modules.auth.constraints import AUTH_BODY_MAX_BYTES
 from modules.auth.routes import router as auth_router
@@ -130,12 +137,16 @@ async def _stop_embedded_lecture_worker(app: FastAPI) -> None:
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     await init_database()
+    await ensure_studio_schema()
     await ensure_instructor_schema()
     await cleanup_all_orphan_runs()
 
     publish_started = False
     instructor_started = False
+    canvas_sync_started = False
     try:
+        await start_canvas_sync()
+        canvas_sync_started = True
         await start_publish_scheduler()
         publish_started = True
         await start_instructor_scheduler()
@@ -143,6 +154,8 @@ async def lifespan(app: FastAPI):
         await _start_embedded_lecture_worker(app)
         yield
     finally:
+        if canvas_sync_started:
+            await stop_canvas_sync()
         await _stop_embedded_lecture_worker(app)
         if instructor_started:
             await stop_instructor_scheduler()
@@ -197,6 +210,12 @@ app.add_middleware(
         + 512 * 1024
     ),
     path_limits={
+        "/studio/api/videos": positive_int("STUDIO_MAX_VIDEO_MB", 512) * 1024 * 1024
+        + 1024 * 1024,
+        "/studio/api/ai-jobs": positive_int("MAX_PORTRAIT_BYTES", 10 * 1024 * 1024)
+        + 5 * positive_int("MAX_REFERENCE_UPLOAD_BYTES", 25 * 1024 * 1024)
+        + 1024 * 1024,
+        "/textbooks": 16 * 1024,
         "/login": positive_int("MAX_AUTH_BODY_BYTES", AUTH_BODY_MAX_BYTES),
         "/register": positive_int("MAX_AUTH_BODY_BYTES", AUTH_BODY_MAX_BYTES),
     },
@@ -210,6 +229,11 @@ app.include_router(instructor_router)
 app.include_router(moodle_courses_router)
 
 app.include_router(moodle_courses_api_router)
+app.include_router(canvas_lti_router)
+app.include_router(canvas_lti_settings_router)
+app.include_router(studio_router)
+app.include_router(studio_console_router)
+app.include_router(textbooks_router)
 
 if __name__ == "__main__":
     import uvicorn

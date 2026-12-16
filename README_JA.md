@@ -58,17 +58,9 @@ AI Professor Liteは、生成したPPT/スライド、TTS音声（`narration.wav
 
 AI教授プレビュー: [https://aiproflite.k-university.ai/](https://aiproflite.k-university.ai/)
 
-テストアカウント:
-- Email: `test@mentorix.kr`
-- Password: `Test00**`
-
 Moodle連携プラグイン: [リンク準備中]
 
-生成動画プレビュー（LMS）: https://ailms.k-university.ai/login/index.php
-
-テストアカウント:
-- Username: `testuser`
-- Password: `Test00**`
+生成動画プレビュー: https://ailms.k-university.ai/login/index.php
 
 ---
 
@@ -136,12 +128,7 @@ docker run --rm --gpus all nvidia/cuda:12.1.1-base-ubuntu22.04 nvidia-smi
 Dockerインストールは`setup.sh`または`setup_en.sh`を基準にします。
 
 ```bash
-git clone https://github.com/hallym-aiedu-center/ai_prof_lite.git ai_prof_lite
-cd ai_prof_lite
-
-chmod +x setup.sh
-./setup.sh
-
+git clone https://github.com/hallym-aied/AI_Prof_lite.git ai_prof_lite
 cd ai_prof_lite
 
 chmod +x setup.sh

@@ -1,0 +1,39 @@
+<section class="lti-address-presets" data-lti-presets aria-labelledby="lti-presets-title"
+         data-preset-i18n='{{ {"invalid_url": t("lti.preset.invalid_url"), "client_required": t("lti.preset.client_required"), "applied": t("lti.preset.applied"), "undone": t("lti.preset.undone")} | tojson | forceescape }}'>
+    <div>
+        <h3 id="lti-presets-title">{{ t('lti.preset.title') }}</h3>
+        <p>{{ t('lti.preset.help') }}</p>
+    </div>
+    <div class="lti-preset-options" role="group" aria-label="{{ t('lti.preset.lms') }}">
+        <button type="button" class="lti-preset-option" data-lti-lms="canvas" aria-pressed="true">Canvas</button>
+        <button type="button" class="lti-preset-option" data-lti-lms="moodle" aria-pressed="false">Moodle</button>
+        <button type="button" class="lti-preset-option" data-lti-lms="blackboard" aria-pressed="false">Blackboard</button>
+    </div>
+    <div class="lti-preset-environment" data-lti-canvas-options>
+        <label for="lti-canvas-environment">{{ t('lti.preset.environment') }}</label>
+        <select id="lti-canvas-environment">
+            <option value="production">{{ t('lti.preset.production') }}</option>
+            <option value="beta">Canvas Beta</option>
+            <option value="test">Canvas Test</option>
+            <option value="self-hosted">{{ t('lti.preset.self_hosted') }}</option>
+        </select>
+    </div>
+    <div class="lti-preset-address-row">
+        <div>
+            <label for="lti-lms-site-url">{{ t('lti.preset.site_url') }}</label>
+            <input id="lti-lms-site-url" type="text" inputmode="url" autocomplete="url" maxlength="2048"
+                   value="{{ config.issuer if '/mod/lti/' in (config.auth_url | default('')) else ((config.allowed_frame_ancestors | default('')).split() | first | default('')) }}"
+                   placeholder="https://canvas.example.ac.kr" aria-describedby="lti-preset-help lti-preset-error">
+        </div>
+        <button type="button" class="mg-button mg-button-primary" data-lti-preset-apply>{{ t('lti.preset.apply') }}</button>
+    </div>
+    <p id="lti-preset-help">{{ t('lti.preset.fields_help') }}</p>
+    <p data-lti-self-hosted-note hidden>{{ t('lti.preset.self_hosted_help') }}</p>
+    <p data-lti-moodle-note hidden>{{ t('lti.preset.moodle_help') }}</p>
+    <p data-lti-blackboard-note hidden>{{ t('lti.preset.blackboard_help') }}</p>
+    <p id="lti-preset-error" class="lti-preset-error" role="alert" hidden></p>
+    <div class="lti-preset-feedback">
+        <p role="status" aria-live="polite" data-lti-preset-status></p>
+        <button type="button" class="mg-button" data-lti-preset-undo hidden>{{ t('lti.preset.undo') }}</button>
+    </div>
+</section>

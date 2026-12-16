@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>{{ course_title }} | Mentorix Studio</title>
+  <link rel="stylesheet" href="/studio/assets/app.css?v=20261012-v24-video-materials">
+  <style id="mentorix-controls-only">
+/* Mentorix Studio — 컨트롤 스타일만 변경
+   기존 레이아웃/탭/플레이어/표 스타일은 그대로 유지합니다. */
+
+/* 1. 파일 선택: 네이티브 동작은 유지하고 외형만 개선 */
+#studio :is(#upload-form, #material-upload-form) input[type="file"] {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 50px;
+  padding: 7px 12px 7px 7px;
+  border: 1px dashed #bfcee0;
+  border-radius: 11px;
+  background: #f8fafc;
+  color: #64748b;
+  font: inherit;
+  font-size: 13px;
+  line-height: 30px;
+  cursor: pointer;
+  transition: border-color .18s ease, background-color .18s ease, box-shadow .18s ease;
+}
+#studio :is(#upload-form, #material-upload-form) input[type="file"]::file-selector-button {
+  margin-right: 12px;
+  padding: 8px 14px;
+  border: 1px solid #d6e0ed;
+  border-radius: 8px;
+  background: #fff;
+  color: #29496f;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.3;
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgb(15 23 42 / 7%);
+  transition: background-color .18s ease, border-color .18s ease;
+}
+#studio :is(#upload-form, #material-upload-form) input[type="file"]:hover {
+  background: #f1f5fb;
+  border-color: #94b4df;
+}
+#studio :is(#upload-form, #material-upload-form) input[type="file"]:hover::file-selector-button {
+  background: #edf4ff;
+  border-color: #bfd2ed;
+}
+#studio :is(#upload-form, #material-upload-form) input[type="file"]:focus-visible {
+  outline: none;
+  border-color: #4f81d9;
+  box-shadow: 0 0 0 3px rgb(79 129 217 / 15%);
+}
+
+/* 2. 옵션 선택(dropdown): 단정한 테두리와 화살표 */
+#studio select {
+  box-sizing: border-box;
+  min-height: 43px;
+  padding: 10px 38px 10px 13px;
+  border: 1px solid #d7e0ea;
+  border-radius: 9px;
+  background-color: #fff;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%2364778e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  color: #334155;
+  font: inherit;
+  font-size: 14px;
+  appearance: none;
+  -webkit-appearance: none;
+  transition: border-color .18s ease, box-shadow .18s ease;
+}
+#studio select:hover { border-color: #aabdd4; }
+#studio select:focus-visible {
+  outline: none;
+  border-color: #4f81d9;
+  box-shadow: 0 0 0 3px rgb(79 129 217 / 15%);
+}
+
+/* 3. 업로드·퀴즈·모듈 설정 화면의 실행/취소 버튼만 개선 */
+#studio :is(#upload-form, #material-upload-form, #video-module-bind-form,
+            #quiz-answer-form, #quiz-edit-form, #quiz-create-form) button,
+#studio :is(#issue-key, #copy-key) {
+  padding: 10px 17px;
+  min-height: 42px;
+  border: 1px solid #2859b8;
+  border-radius: 9px;
+  background: #3268cf;
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.35;
+  cursor: pointer;
+  box-shadow: 0 2px 5px rgb(31 70 141 / 12%);
+  transition: background-color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+#studio :is(#upload-form, #material-upload-form, #video-module-bind-form,
+            #quiz-answer-form, #quiz-edit-form, #quiz-create-form) button:hover:not(:disabled),
+#studio :is(#issue-key, #copy-key):hover:not(:disabled) {
+  background: #285bb9;
+  box-shadow: 0 4px 10px rgb(31 70 141 / 16%);
+}
+#studio :is(#upload-form, #material-upload-form, #video-module-bind-form,
+            #quiz-answer-form, #quiz-edit-form, #quiz-create-form) button:active:not(:disabled),
+#studio :is(#issue-key, #copy-key):active:not(:disabled) { transform: translateY(1px); }
+#studio :is(#upload-form, #material-upload-form, #video-module-bind-form,
+            #quiz-answer-form, #quiz-edit-form, #quiz-create-form) button:focus-visible,
+#studio :is(#issue-key, #copy-key):focus-visible {
+  outline: 3px solid rgb(79 129 217 / 27%);
+  outline-offset: 2px;
+}
+#studio :is(#upload-form, #material-upload-form, #video-module-bind-form,
+            #quiz-answer-form, #quiz-edit-form, #quiz-create-form) button.secondary,
+#studio :is(#issue-key, #copy-key) {
+  border-color: #d7e0ea;
+  background: #fff;
+  color: #40536e;
+  box-shadow: 0 1px 2px rgb(15 23 42 / 5%);
+}
+#studio :is(#upload-form, #material-upload-form, #video-module-bind-form,
+            #quiz-answer-form, #quiz-edit-form, #quiz-create-form) button.secondary:hover:not(:disabled),
+#studio :is(#issue-key, #copy-key):hover:not(:disabled) {
+  background: #f4f7fb;
+  border-color: #b5c8e0;
+}
+#studio :is(#upload-form, #material-upload-form, #video-module-bind-form,
+            #quiz-answer-form, #quiz-edit-form, #quiz-create-form) button:disabled,
+#studio :is(#issue-key, #copy-key):disabled {
+  opacity: .55;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #studio :is(#upload-form, #material-upload-form) input[type="file"],
+  #studio :is(#upload-form, #material-upload-form) input[type="file"]::file-selector-button,
+  #studio select,
+  #studio :is(#upload-form, #material-upload-form, #video-module-bind-form,
+              #quiz-answer-form, #quiz-edit-form, #quiz-create-form) button,
+  #studio :is(#issue-key, #copy-key) { transition: none; }
+}
+  </style>
+  <script defer src="/studio/assets/app.js?v=20261012-resource-grades-scoped"></script>
+</head>
+<body>
+  {#
+    영상 스코프 선택 규칙 (클라이언트 표시용):
+    - resource_link.id 가 존재하면 그 리소스만 조회한다.
+    - resource_link.id 가 없는 경우에만 context.id 를 사용한다.
+    - 리소스에 연결된 영상이 0개인 것은 fallback 조건이 아니다.
+    주의: 서버 API도 검증된 LTI 세션에서 동일한 스코프를 결정해야 한다.
+  #}
+  <main
+    id="studio"
+    data-token="{{ studio_session }}"
+    data-instructor="{{ 'true' if is_instructor else 'false' }}"
+    data-launch-quiz="{{ launch_quiz_id }}"
+    data-module-video-unbound="{{ 'true' if module_video_unbound else 'false' }}"
+    data-video-module="{{ 'true' if video_module else 'false' }}"
+    data-module-quiz-unbound="{{ 'true' if module_quiz_unbound else 'false' }}"
+    data-launch-video="{{ launch_video_id }}"
+    data-mode="{{ lti_mode }}"
+    data-parent-origin="{{ canvas_parent_origin }}"
+    data-context="{{ context_id or '' }}"
+    data-resource-link-id="{{ resource_link_id or '' }}"
+    data-video-scope-type="{{ 'resource_link' if resource_link_id else ('context' if context_id else 'none') }}"
+    data-video-scope-id="{{ resource_link_id or context_id or '' }}"
+  >
+
+<nav class="tabs" role="tablist" aria-label="강좌 메뉴">
+      <button type="button" id="tab-watch" class="tab{% if lti_mode == 'video' %} is-active{% endif %}"{% if lti_mode == 'quiz' %} hidden{% endif %} role="tab" aria-controls="watch-panel" aria-selected="true" tabindex="0">강의 영상</button>
+      <button type="button" id="tab-history" class="tab"{% if lti_mode == 'quiz' %} hidden{% endif %} role="tab" aria-controls="history-panel" aria-selected="false" tabindex="-1">시청 기록</button>
+      <button type="button" id="tab-quiz" class="tab{% if lti_mode == 'quiz' %} is-active{% endif %}"{% if lti_mode != 'quiz' %} hidden{% endif %} role="tab" aria-controls="quiz-panel" aria-selected="{{ 'true' if lti_mode == 'quiz' else 'false' }}" tabindex="-1">퀴즈</button>
+      {% if is_instructor and video_module %}<button type="button" id="tab-playlist" class="tab"{% if lti_mode == 'quiz' %} hidden{% endif %} role="tab" aria-controls="playlist-panel" aria-selected="false" tabindex="-1">모듈 영상 목록 설정</button>{% endif %}
+      {% if is_instructor %}<button type="button" id="tab-attendance" class="tab"{% if lti_mode == 'quiz' %} hidden{% endif %} role="tab" aria-controls="attendance-panel" aria-selected="false" tabindex="-1">학생별 시청 현황</button><button type="button" id="tab-quizadmin" class="tab"{% if lti_mode != 'quiz' %} hidden{% endif %} role="tab" aria-controls="quizadmin-panel" aria-selected="false" tabindex="-1">퀴즈 관리</button><button type="button" id="tab-grades" class="tab"{% if lti_mode != 'quiz' %} hidden{% endif %} role="tab" aria-controls="grades-panel" aria-selected="false" tabindex="-1">성적 확인</button><button type="button" id="tab-manage" class="tab"{% if lti_mode == 'quiz' %} hidden{% endif %} role="tab" aria-controls="manage-panel" aria-selected="false" tabindex="-1">영상 관리 · 업로드</button>{% endif %}
+    </nav>
+
+    <p id="message" class="status-message" role="status" aria-live="polite"></p>
+
+    <!-- 학생과 강의자 모두 이 플레이어를 기본 화면으로 봅니다. -->
+    <section id="watch-panel" class="tab-panel" role="tabpanel" aria-labelledby="tab-watch"{% if lti_mode == 'quiz' %} hidden{% endif %}>
+      <div class="watch-heading">
+        <div><h2>강의 영상</h2><p class="muted">영상을 선택하면 이 화면에서 바로 재생됩니다.</p></div>
+        <span id="video-count" class="count" aria-live="polite"></span>
+      </div>
+      <nav id="video-module-tabs" class="content-modules" aria-label="영상 학습 단위"></nav>
+      <div class="watch-layout">
+        <div class="video-list-column">
+          <div id="videos" class="videos" aria-label="강좌 영상 목록"></div>
+        </div>
+        <section id="player-section" class="player-area" aria-label="영상 재생 영역">
+          <div class="player-topline"><span class="live-dot"></span> LECTURE PLAYER <span id="player-status" class="player-status">영상 선택 대기</span></div>
+          <div id="player-placeholder" class="player-placeholder">
+            <span class="placeholder-icon" aria-hidden="true">▶</span>
+            <strong>강의 영상을 선택하세요</strong>
+            <span>목록에서 시청할 영상을 선택하면 재생됩니다.</span>
+          </div>
+          <video id="video-player" playsinline preload="metadata" disablepictureinpicture disableremoteplayback controlslist="nodownload nofullscreen noplaybackrate" hidden></video>
+          <div id="play-controls" class="play-controls" hidden>
+            <button id="toggle-play" type="button" class="play-toggle">재생 / 일시정지</button>
+            <button id="toggle-mute" type="button" class="quiet-button">음소거</button>
+            <div class="seek-control">
+              <label for="video-seek" class="seek-label">재생 위치</label>
+              <input id="video-seek" type="range" min="0" max="100" step="0.1" value="0"
+                aria-label="영상 재생 위치 (시청한 구간까지만 이동 가능)">
+              <span id="seek-watched-label" class="seek-watched-label">시청 가능 구간 0:00까지</span>
+            </div>
+            <span id="play-clock" class="play-clock" aria-live="off">0:00 / 0:00</span>
+          </div>
+          <div class="player-info"><div><p class="eyebrow">NOW PLAYING</p><h3 id="playing-title" class="playing-title" aria-live="polite">선택한 영상이 이곳에서 재생됩니다</h3></div><span id="player-progress" class="progress-label"></span></div>
+          <section id="video-materials" class="video-materials" aria-labelledby="materials-heading" hidden>
+            <h3 id="materials-heading">수업자료</h3>
+            <div id="material-list" aria-live="polite"></div>
+            {% if is_instructor %}
+            <form id="material-upload-form">
+              <label>수업자료 추가 (영상당 최대 5개)<input name="materials" type="file" accept=".pdf,.ppt,.pptx,.doc,.docx,.txt" multiple required></label>
+              <button type="submit" class="secondary">선택한 영상에 자료 추가</button>
+            </form>
+            {% endif %}
+          </section>
+        </section>
+      </div>
+    </section>
+
+    {% if is_instructor and video_module %}
+    <section id="playlist-panel" class="tab-panel" role="tabpanel" aria-labelledby="tab-playlist" hidden>
+      <div class="watch-heading"><div><h2>이 Canvas 모듈의 영상 목록 설정</h2>
+        <p class="muted">이 Canvas 모듈에 보여줄 영상을 선택하세요. 다른 모듈의 플레이리스트에는 영향을 주지 않습니다.</p></div></div>
+      <div id="video-module-bind" class="panel module-playlist-settings">
+        <form id="video-module-bind-form">
+          <div id="video-module-choices" class="video-module-choices" role="group" aria-label="모듈 영상 선택"></div>
+          <button type="submit">이 모듈 영상 목록 저장</button>
+        </form>
+      </div>
+    </section>
+    {% endif %}
+
+    <section id="history-panel" class="tab-panel" role="tabpanel" aria-labelledby="tab-history" hidden>
+      <div class="watch-heading"><div><h2>내 시청 기록</h2><p class="muted">최근 시청한 영상과 이어보기 위치를 확인할 수 있습니다.</p></div><button type="button" id="refresh-history" class="quiet-button">새로고침</button></div>
+      <div class="history-summary"><div><span>학습한 영상</span><strong id="history-count">0</strong></div><div><span>시청 완료</span><strong id="history-done">0</strong></div><div><span>누적 시청 시간</span><strong id="history-time">0분</strong></div></div>
+      <div id="history-list" class="history-list" aria-label="시청 기록 목록"></div>
+    </section>
+
+    <section id="quiz-panel" class="tab-panel" role="tabpanel" aria-labelledby="tab-quiz"{% if lti_mode != 'quiz' %} hidden{% endif %}>
+      <div class="watch-heading"><div><h2>강좌 퀴즈</h2><p class="muted">강의와 연결된 퀴즈를 풀고 점수를 확인하세요.</p></div></div>
+      <nav id="quiz-module-tabs" class="content-modules" aria-label="퀴즈 학습 단위"></nav>
+      <div id="quiz-list" class="history-list"></div>
+      <form id="quiz-answer-form" class="panel" hidden><h3 id="quiz-title"></h3><div id="quiz-questions"></div><button type="submit">답안 제출 및 채점</button><button type="button" id="close-quiz" class="secondary">목록</button></form>
+      <div id="quiz-results" class="panel" hidden></div>
+      <h3>내 퀴즈 기록</h3><div id="quiz-attempts" class="history-list"></div>
+    </section>
+
+    {% if is_instructor %}
+    <section id="attendance-panel" class="tab-panel" role="tabpanel" aria-labelledby="tab-attendance" hidden>
+      <div class="watch-heading"><div><h2>학생별 영상 시청 현황</h2><p class="muted">Canvas NRPS 동기화 학생도 포함할 수 있습니다. 학습 시간은 참고 기록이며 출석 인증이 아닙니다.</p></div><div><button type="button" id="sync-roster" class="quiet-button">Canvas 학생 이름 동기화</button><button type="button" id="refresh-attendance" class="quiet-button">새로고침</button></div></div>
+      <div class="table-scroll"><table class="report-table"><thead><tr><th>학생</th><th>시청 영상</th><th>완료 영상</th><th>누적 재생 시간</th><th>최근 접속</th></tr></thead><tbody id="attendance-rows"></tbody></table></div>
+      <h3>영상별 상세 시청 현황</h3><div class="table-scroll"><table class="report-table"><thead><tr><th>학생 이름</th><th>영상</th><th>진도</th><th>누적 시간</th><th>완료</th></tr></thead><tbody id="attendance-details"></tbody></table></div>
+    </section>
+    <section id="quizadmin-panel" class="tab-panel" role="tabpanel" aria-labelledby="tab-quizadmin" hidden>
+      <div class="watch-heading quiz-admin-heading"><div><h2>퀴즈 관리</h2><p class="muted">퀴즈별 Canvas 성적 항목은 AGS로 생성하고 학생 점수를 자동 전송합니다.</p></div><div class="grade-actions"><button type="button" id="refresh-quizadmin" class="quiet-button">새로고침</button></div></div>
+      <dl class="quiz-lti-info" aria-label="현재 LTI 연결 정보">
+        <div><dt>LTI 식별자 (context.id)</dt><dd><code title="{{ context_id }}">{{ context_id }}</code></dd></div>
+        <div><dt>Deployment ID</dt><dd><code title="{{ deployment_id }}">{{ deployment_id }}</code></dd></div>
+        <div><dt>Resource Link ID (resource_link.id)</dt><dd><code title="{{ resource_link_id or '' }}">{{ resource_link_id or '제공되지 않음' }}</code></dd></div>
+      </dl>
+      <div id="quiz-admin-list" class="history-list"></div>
+      <form id="quiz-edit-form" class="panel" hidden>
+        <h3>퀴즈 수정</h3><input id="quiz-edit-title" maxlength="200" required>
+        <textarea id="quiz-edit-json" rows="9" required aria-label="퀴즈 문항 JSON"></textarea>
+        <button type="submit">수정 저장</button><button type="button" id="quiz-edit-cancel" class="secondary">취소</button>
+      </form>
+      <details class="panel"><summary>수동으로 퀴즈 추가 (JSON)</summary>
+        <form id="quiz-create-form"><label>퀴즈 제목<input name="title" maxlength="200" required></label>
+        <label>연결할 강의 영상 (선택)<select id="quiz-module-video" name="video_id"><option value="">독립 퀴즈로 등록</option></select></label>
+        <label>문항 JSON 배열<textarea name="questions" rows="8" required placeholder='[{"question":"문제","choices":["A","B","C","D"],"answer_index":0,"explanation":"해설"}]'></textarea></label>
+        <button type="submit">퀴즈 저장</button></form></details>
+    </section>
+    <section id="grades-panel" class="tab-panel" role="tabpanel" aria-labelledby="tab-grades" hidden>
+      <div class="watch-heading quiz-grades-heading"><div><h2>퀴즈 성적 확인</h2><p class="muted">학생별 퀴즈 응시 기록과 Canvas 모듈별 성적을 확인합니다.</p></div><div class="grade-actions"><button type="button" id="sync-quiz-roster" class="quiet-button">Canvas 학생 명단 동기화</button><button type="button" id="refresh-grades" class="quiet-button">새로고침</button></div></div>
+      <p class="muted">현재 LTI Resource Link ID와 일치하는 퀴즈 성적만 표시합니다. NRPS 명단에 없는 학생은 조회되지 않을 수 있습니다.</p>
+      <p class="muted">현재 Resource Link ID: <code title="{{ resource_link_id or '' }}">{{ resource_link_id or '제공되지 않음' }}</code></p>
+      {% if not resource_link_id %}<p class="muted" role="status">Resource Link ID가 없어 성적을 표시하지 않습니다.</p>{% endif %}
+      <div id="quiz-grade-summary" class="history-summary quiz-grade-summary" aria-label="퀴즈 성적 요약">
+        <div><span>전체 기록</span><strong id="quiz-grade-total">—</strong></div>
+        <div><span>응시 완료</span><strong id="quiz-grade-submitted">—</strong></div>
+        <div><span>미응시</span><strong id="quiz-grade-pending">—</strong></div>
+      </div>
+      <h3 id="quiz-grades-table-title">학생별 · 현재 Canvas 모듈 퀴즈 성적</h3>
+      <div class="table-scroll quiz-grades-scroll" role="region" aria-labelledby="quiz-grades-table-title" tabindex="0"><table class="report-table quiz-grades-table" aria-labelledby="quiz-grades-table-title"><thead><tr><th scope="col">학생</th><th scope="col">퀴즈</th><th scope="col">모듈 링크</th><th scope="col">응시 상태</th><th scope="col">점수</th><th scope="col">응시 시각</th></tr></thead><tbody id="quiz-grade-rows"><tr><td colspan="6" class="quiz-grades-empty">성적 확인 탭에서 기록을 불러옵니다.</td></tr></tbody></table></div>
+      <section class="panel" id="legacy-reconcile-panel" hidden>
+        <h3>이전 버전 응시 기록 확인</h3>
+        <p class="muted">과거 응시 기록이 어느 Canvas 모듈에서 발생했는지 서버가 판별하지 못했습니다.
+        실제 응시한 모듈을 교수자가 확인한 후 연결하세요. 기록은 삭제되지 않습니다.</p>
+        <div id="legacy-reconcile-list" class="history-list"></div>
+      </section>
+    </section>
+    <!-- 관리 메뉴는 강의자 LTI 역할을 서버에서 검증한 경우에만 렌더링합니다. -->
+    <section id="manage-panel" class="tab-panel" role="tabpanel" aria-labelledby="tab-manage" hidden>
+      <div class="manage-heading"><h2>영상 업로드 · 관리</h2><p class="muted">이 강좌에 강의 영상을 직접 업로드할 수 있습니다. 업로드된 영상은 '강의 영상'에 자동 표시됩니다.</p></div>
+      <div class="panels">
+        <form id="upload-form" class="panel">
+          <h3>영상 직접 업로드</h3>
+          <label>강의 제목<input id="video-title" name="title" maxlength="200" required placeholder="예: 1주차 인공지능 개론"></label>
+          <label>동영상 파일 (MP4 / WebM)<input id="video-file" type="file" name="file" accept=".mp4,.webm,video/mp4,video/webm" required></label>
+          <label>수업자료 (선택, 최대 5개)<input id="video-material-files" name="materials" type="file" accept=".pdf,.ppt,.pptx,.doc,.docx,.txt" multiple></label>
+          <p class="muted">PDF · PPT · PPTX · DOC · DOCX · TXT, 기본 파일당 25MB. 학생은 영상 재생 화면에서 내려받을 수 있습니다.</p>
+          <button type="submit">영상 · 수업자료 업로드</button>
+        </form>
+      </div>
+      <details class="panel integration-panel">
+        <summary>외부 시스템 업로드 API (선택)</summary>
+        <p class="muted">별도 시스템에서 완성된 영상을 업로드할 때 사용하는 API 토큰입니다.</p>
+        <label>LTI 식별자 (context.id)<input id="context-id" value="{{ context_id }}" readonly></label>
+        <label>Deployment ID<input id="deployment-id" value="{{ deployment_id }}" readonly></label>
+        <label>Resource Link ID (resource_link.id)<input id="resource-link-id" value="{{ resource_link_id or '제공되지 않음' }}" title="{{ resource_link_id or '' }}" readonly></label>
+        <button id="issue-key" type="button" class="secondary">업로드 토큰 발급</button>
+        <div id="new-key" class="secret" hidden><p>토큰은 발급 직후 한 번만 표시됩니다.</p><textarea id="api-token" readonly rows="3"></textarea><button type="button" id="copy-key" class="secondary">토큰 복사</button></div>
+        <div id="key-list"></div>
+      </details>
+    </section>
+    {% endif %}
+  </main>
+  <!-- 제출 후 점수 확정 및 AI 피드백 생성이 끝날 때까지 표시되는 로딩창 -->
+  <div id="quiz-submit-overlay" class="quiz-submit-overlay" hidden
+       role="dialog" aria-modal="true" aria-labelledby="quiz-submit-heading"
+       aria-describedby="quiz-submit-description" tabindex="-1">
+    <div class="quiz-submit-loading-card" role="status" aria-live="polite">
+      <span class="quiz-submit-spinner" aria-hidden="true"></span>
+      <h2 id="quiz-submit-heading">답안을 채점하고 있습니다</h2>
+      <p id="quiz-submit-description">답안을 저장하고 AI 학습 피드백을 작성하는 중입니다.</p>
+      <p class="quiz-submit-wait">결과가 나올 때까지 잠시 기다려 주세요. 중복 제출은 방지됩니다.</p>
+    </div>
+  </div>
+</body>
+</html>

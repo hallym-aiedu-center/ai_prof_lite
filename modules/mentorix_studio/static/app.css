@@ -1,0 +1,407 @@
+:root{font-family:system-ui,-apple-system,"Noto Sans KR",sans-serif;color:#15253b;background:#f6f8fb;color-scheme:light}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0}
+main{max-width:1200px;margin:0 auto;padding:28px 28px 64px}
+.app-header{margin-bottom:26px}
+.brand{display:flex;align-items:center;gap:7px;font-size:1.02rem;font-weight:650;color:#213454;margin-bottom:29px}
+.brand strong{color:#4359bb}.brand-mark{background:#4359bb;border-radius:9px;color:white;display:inline-grid;place-items:center;width:30px;height:30px;font-size:12px}
+.eyebrow{color:#4c61b6;font-weight:750;letter-spacing:.09em;font-size:.72rem;margin:0 0 6px}
+h1{font-size:clamp(1.45rem,2.6vw,2rem);line-height:1.35;margin:0 0 6px}
+h2{font-size:1.25rem;margin:0 0 7px}h3{font-size:1.04rem;margin:0 0 14px}
+p{color:#56647a}.course-subtitle{margin:0;color:#617088;font-size:.93rem}
+.tabs{display:flex;border-bottom:1px solid #dce3ee;gap:28px;margin-bottom:20px}
+.tab{appearance:none;background:transparent;color:#637087;padding:12px 5px 14px;border:0;border-bottom:3px solid transparent;border-radius:0;margin:0;font-size:.98rem;font-weight:680;cursor:pointer}
+.tab.is-active{border-bottom-color:#445cc6;color:#263fae}.tab:hover{color:#263fae}.tab:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #8a9dff;outline-offset:2px}
+.status-message{min-height:0;margin:0;color:#2e5b81;font-size:.9rem;white-space:pre-wrap}.status-message:not(:empty){padding:12px 15px;background:#e8f3ff;border-radius:9px;margin-bottom:18px}
+.watch-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:6px 0 22px}.watch-heading p{margin:0}.muted{font-size:.86rem;color:#708097}.count{border:1px solid #dde5f0;background:white;border-radius:999px;padding:7px 12px;white-space:nowrap;color:#536783;font-size:.82rem}
+.watch-layout{display:grid;grid-template-columns:minmax(250px,330px) minmax(0,1fr);gap:22px;align-items:start}
+.video-list-column{min-width:0}.videos{display:flex;flex-direction:column;gap:10px}
+.video-card{background:white;border:1px solid #dde4ef;border-radius:12px;overflow:hidden;box-shadow:0 2px 8px #27395608}
+.video-card.is-current{border-color:#6474d8;box-shadow:0 0 0 1px #6474d8}
+.video-select{width:100%;display:flex;gap:12px;align-items:center;text-align:left;background:transparent;color:inherit;border:0;padding:14px;cursor:pointer;font:inherit;margin:0;border-radius:0}
+.video-select:hover{background:#f4f6fd}.video-thumb{flex:0 0 66px;width:66px;aspect-ratio:16/10;background:#eef1fc;border-radius:9px;display:grid;place-items:center;color:#536ac9;font-size:20px}
+.video-info{min-width:0;flex:1}.video-title{display:block;font-size:.94rem;line-height:1.4;font-weight:710;overflow-wrap:anywhere}.video-meta{display:block;font-size:.76rem;line-height:1.6;color:#71819a;margin-top:5px}
+.player-area{background:white;border:1px solid #dfe5ed;border-radius:15px;overflow:hidden;box-shadow:0 4px 16px #19283c0b;min-height:310px}
+.player-placeholder{display:flex;min-height:310px;align-items:center;justify-content:center;gap:13px;flex-direction:column;text-align:center;padding:35px;color:#5f6f86;background:#edf1f7}
+.placeholder-icon{display:grid;place-items:center;width:68px;height:68px;border-radius:50%;background:#fff;color:#435ac1;font-size:23px;padding-left:5px}
+.player-placeholder strong{color:#283b55;font-size:1.07rem}.player-placeholder>span:last-child{font-size:.86rem}
+video{display:block;width:100%;background:black;max-height:70vh;aspect-ratio:16/9}.playing-title{padding:18px 20px;margin:0;min-height:24px}
+.empty-state{border:1px dashed #cdd8e7;background:white;border-radius:12px;padding:28px;text-align:center;color:#6e7e95}
+.manage-heading{margin:8px 0 18px}.manage-heading p{margin:4px 0 0}
+.panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px}
+.panel{background:white;border:1px solid #dce3ec;border-radius:14px;padding:22px;box-shadow:0 2px 8px #1b35500a}
+label{font-size:.87rem;display:block;margin-bottom:15px;font-weight:650}
+input,textarea,select{display:block;border:1px solid #ccd6e2;border-radius:8px;width:100%;font:inherit;font-size:.91rem;padding:11px;margin-top:7px;background:#fff;color:#27344a}
+button:not(.tab):not(.video-select){color:#fff;background:#435cc3;border:0;border-radius:9px;padding:11px 15px;cursor:pointer;font-weight:680;margin:3px 6px 4px 0}
+button.secondary{color:#233956!important;background:#e9edf6!important}button.danger{background:#b23c48!important}button:disabled{opacity:.5;cursor:not-allowed}
+.checkbox-label{display:flex;align-items:center;gap:9px}.checkbox-label input{width:auto;margin:0}.secret{margin-top:12px}.secret p{font-size:.85rem}
+.job-panel,.integration-panel{margin-top:16px}.job-heading{display:flex;justify-content:space-between;align-items:center;gap:15px}.job-heading h3{margin:0}.job-row{padding:13px 0;border-top:1px solid #e7ebf2}.job-row p{margin:6px 0 0}.error{color:#b3261e}
+.integration-panel summary{cursor:pointer;font-weight:680}.integration-panel summary+*{margin-top:15px}.key-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid #e7ebf2;font-size:.82rem;overflow-wrap:anywhere}
+@media(max-width:760px){main{padding:20px 15px 48px}.brand{margin-bottom:22px}.watch-layout{grid-template-columns:1fr}.player-area{grid-row:1;min-height:220px}.player-placeholder{min-height:220px}.videos{display:grid;grid-template-columns:1fr}.tab{font-size:.92rem}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important}}
+
+/* v6 — course video player, watch history and instructor upload tabs */
+:root{--ink:#162640;--soft:#71809a;--accent:#315fd6;--line:#e1e8f3;--white:#fff}
+body{background:#f5f7fb;color:var(--ink)}
+main{max-width:1320px;padding:30px clamp(15px,3vw,42px) 80px}
+.app-header{background:linear-gradient(115deg,#fff 0%,#f1f6ff 100%);border:1px solid #e7edf7;border-radius:20px;padding:22px 28px 25px;margin-bottom:22px}
+.brand{margin:0 0 24px;font-size:1rem}
+.brand-mark{background:linear-gradient(135deg,#315fd6,#6388e4)}
+h1{font-size:clamp(1.45rem,2.5vw,2.1rem);letter-spacing:-.035em}
+.tabs{gap:8px;padding:6px;border:1px solid var(--line);background:#fff;border-radius:14px;margin-bottom:25px;box-shadow:0 2px 10px #1f356308}
+.tab{border:0;border-radius:10px;padding:13px 21px;color:#6c7b95;font-size:.94rem;transition:background .15s,color .15s}
+.tab:hover{color:#244bac;background:#f1f5fd}
+.tab.is-active{background:#e8efff;color:#204ab5;border:0;box-shadow:inset 0 0 0 1px #dbe6fd}
+.watch-layout{grid-template-columns:minmax(270px,350px) minmax(0,1fr);gap:18px}
+.player-area{min-height:320px;box-shadow:0 6px 22px #1e37630b;border-radius:18px}
+.player-topline{background:#fff;display:flex;align-items:center;gap:8px;font-size:.67rem;letter-spacing:.13em;font-weight:780;color:#667892;border-bottom:1px solid #e9edf4;padding:14px 18px}
+.live-dot{width:8px;height:8px;background:#4a78df;border-radius:50%}
+.player-status{margin-left:auto;letter-spacing:0;font-size:.76rem;color:#526b91;font-weight:600}
+.player-placeholder{background:radial-gradient(ellipse at 40% 20%,#203a72,#0e1934 78%);min-height:380px;color:#c8d5ee}
+.player-placeholder strong{color:#fff}
+.placeholder-icon{background:#ffffff20;color:#fff;border:1px solid #ffffff40}
+#video-player{aspect-ratio:16/9;max-height:none;background:#081329}
+.player-info{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:17px 19px 20px}
+.player-info .eyebrow{font-size:.64rem;margin-bottom:5px}
+.playing-title{padding:0;font-size:1.04rem;min-height:0}
+.progress-label{white-space:nowrap;font-size:.77rem;color:#3e64b0;font-weight:650}
+.video-card{border-radius:13px}
+.video-select{padding:11px;gap:12px}
+.video-thumb{position:relative;flex-basis:92px;width:92px;min-height:70px;background:linear-gradient(130deg,#cdddf5,#8ba5d3);color:#fff;overflow:hidden}
+.video-thumb::after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,transparent,#283b6b6b)}
+.video-number{position:absolute;top:6px;left:8px;font-size:.69rem;font-weight:750;z-index:1;letter-spacing:.02em}
+.video-thumb-play{border-radius:50%;padding:9px;background:#ffffff35;z-index:1;line-height:1;font-size:12px}
+.video-title{font-weight:760;font-size:.93rem}
+.video-progress-line{display:block;height:4px;background:#eaf0fa;border-radius:99px;overflow:hidden;margin:8px 0 5px}
+.video-progress-fill{display:block;height:100%;background:linear-gradient(90deg,#3767db,#8aa9f1);border-radius:99px}
+.video-progress-text{font-size:.73rem;color:#55719f}
+.watch-heading{margin-bottom:15px}
+.history-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin-bottom:18px}
+.history-summary>div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:7px}
+.history-summary span{font-size:.79rem;color:#78859c}
+.history-summary strong{font-size:1.4rem;color:#243f76}
+.history-list{display:flex;flex-direction:column;gap:10px}
+.history-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:17px 19px;display:flex;align-items:center;justify-content:space-between;gap:18px}
+.history-copy{flex:1;min-width:0;display:flex;flex-direction:column;gap:7px}
+.history-copy strong{font-size:.96rem}
+.history-bar{height:6px;background:#edf1f8;border-radius:50px;overflow:hidden}
+.history-bar-fill{height:100%;background:#436be0;border-radius:50px}
+button.quiet-button{background:#ecf1ff!important;color:#315ab7!important;border:1px solid #dae4fb!important;white-space:nowrap}
+.panel{border-radius:16px}
+@media(max-width:850px){.watch-layout{grid-template-columns:1fr}.player-area{grid-row:1}.videos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){main{padding:13px 12px 45px}.app-header{padding:19px 18px}.brand{margin-bottom:17px}.tabs{gap:3px}.tab{flex:1;padding:12px 8px;font-size:.83rem}.videos{grid-template-columns:1fr}.player-placeholder{min-height:220px}.history-summary>div{padding:12px}.history-card{align-items:stretch;flex-direction:column}.history-card button{align-self:flex-start}}
+
+/* Canvas LTI: full available iframe width; no centered card layout. */
+html, body { width: 100%; min-width: 0; margin: 0; padding: 0; }
+body { background: #fff; }
+main#studio { width: 100%; max-width: none; min-width: 0; margin: 0; padding: 0 0 40px; }
+#studio .tabs { width: 100%; border: 0; border-bottom: 1px solid #d8dde7; border-radius: 0; box-shadow: none; padding: 0 12px; margin: 0 0 18px; gap: 6px; }
+#studio .tab { border-radius: 0; background: transparent; box-shadow: none; border-bottom: 2px solid transparent; padding: 14px 18px; }
+#studio .tab.is-active { border-color: #245dcc; color: #245dcc; }
+#studio .tab-panel, #studio .status-message { width: 100%; max-width: none; margin-left: 0; margin-right: 0; }
+#studio .tab-panel { padding: 0 16px; }
+#studio .status-message:not(:empty) { margin: 0 16px 12px; }
+#studio .watch-layout { width: 100%; min-width: 0; grid-template-columns: minmax(260px, 330px) minmax(0, 1fr); }
+#studio .player-area { min-width: 0; }
+@media (max-width: 850px) { #studio .watch-layout { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 600px) { #studio .tabs { padding: 0 6px; } #studio .tab-panel { padding: 0 10px; } #studio .tab { padding: 12px 9px; } }
+
+/* v6.1: Canvas iframe 내부 전체 너비 (중앙 max-width 완전 해제) */
+html, body { width:100%; min-width:0; margin:0; padding:0; background:#fff; }
+body > main#studio { box-sizing:border-box; width:100%; max-width:none; min-width:0; margin:0; padding:0 0 32px; }
+main#studio > .tabs { width:100%; max-width:none; margin:0 0 16px; }
+main#studio > .tab-panel { width:100%; max-width:none; margin:0; padding:0 14px; }
+main#studio .watch-layout { width:100%; max-width:none; }
+/* v7: never cap course iframe width; preserve vertical scrolling if Canvas rejects resizing. */
+:root,html,body{max-width:none!important;width:100%!important;overflow-x:hidden!important}
+body{background:#fff!important}
+body>main#studio{width:100%!important;max-width:none!important;margin:0!important;padding:0 0 16px!important}
+main#studio>.tabs{width:100%;max-width:none;margin:0 0 12px;border-radius:0;flex-wrap:wrap}
+main#studio>.tab-panel{width:100%;max-width:none;margin:0;padding:0 12px}
+.watch-layout{width:100%;grid-template-columns:minmax(225px,27%) minmax(0,1fr)}
+.player-area{min-width:0;width:100%}
+#video-player{width:100%;aspect-ratio:16/9;object-fit:contain;background:#000}
+.play-controls{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:10px 13px;background:#fff;border-top:1px solid #e8ebf3}
+.play-clock{font-size:.82rem;color:#3e527a}.lock-note{font-size:.77rem;color:#66748d;margin-left:auto}
+.table-scroll{overflow-x:auto;width:100%;margin:12px 0 25px}
+.report-table{border-collapse:collapse;width:100%;background:#fff;font-size:.85rem}
+.report-table td,.report-table th{padding:12px 11px;border-bottom:1px solid #e1e6f0;text-align:left;white-space:normal;overflow-wrap:anywhere}
+.report-table th{background:#f0f4fa;color:#40547b}
+.quiz-option{display:block;padding:9px 12px;border:1px solid #e0e6ef;border-radius:8px;margin:8px 0;font-size:.9rem}
+.quiz-option input{width:auto;display:inline;vertical-align:middle;margin:0 8px 0 0}
+.quiz-question{padding:13px 0;border-bottom:1px solid #e7eaf2}
+@media(max-width:850px){.watch-layout{grid-template-columns:1fr}}
+@media(max-width:600px){main#studio>.tab-panel{padding:0 7px}.tab{flex:0 1 auto!important}}
+
+/* Standalone Canvas quiz resource is a dedicated page without course tabs. */
+main#studio.quiz-only{width:100%!important;max-width:none!important;padding:0 0 24px!important;margin:0!important}
+main#studio.quiz-only #quiz-panel{padding:0 14px!important;width:100%!important}
+main#studio.quiz-only #quiz-answer-form{width:100%!important;max-width:960px;margin:0 auto}
+
+/* v20: restore the standard list + player layout for EVERY Canvas video link. */
+.module-playlist-settings { margin: 0 0 15px; }
+.module-playlist-settings summary { cursor: pointer; font-weight: 700; }
+.video-module-choices { display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;margin:12px 0; }
+.module-video-choice { display:flex;align-items:center;gap:9px;padding:9px 11px;margin:0;border:1px solid #dce4f0;border-radius:9px;cursor:pointer; }
+.module-video-choice input { width:auto;margin:0;flex-shrink:0; }
+.module-video-choice span { min-width:0;overflow-wrap:anywhere; }
+#studio .video-list-column { display:block; }
+@media(max-width:850px) { .video-module-choices {grid-template-columns:1fr;} }
+
+/* v9 Canvas graded quiz iframe uses all available width too. */
+main#studio.quiz-only #quiz-answer-form {max-width:none!important;width:100%!important;margin:0!important;}
+
+/* v12: student-facing result with no Canvas transport diagnostics */
+.quiz-ai-feedback { margin: 1rem 0; padding: 1rem; border-radius: 12px; background: #f2f7ff; border: 1px solid #cbdcf8; }
+.quiz-ai-feedback h4, .quiz-review h4 { margin: 0 0 .7rem; }
+.quiz-feedback-item { margin-top: .75rem; }
+.quiz-feedback-item p { margin: .3rem 0 0; line-height: 1.65; }
+.quiz-review { margin-top: 1.2rem; }
+.quiz-review-item { margin: .7rem 0; padding: .85rem 1rem; border: 1px solid #e2e8f0; border-radius: 10px; }
+.quiz-review-item.is-wrong { border-left: 4px solid #d97706; }
+.quiz-review-item.is-correct { border-left: 4px solid #20956d; }
+.quiz-review-item p { margin: .4rem 0; overflow-wrap: anywhere; }
+
+/* v13: module-level content navigation. A module = a published lecture video,
+   or a standalone quiz if no video is attached. */
+.content-modules{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 17px;padding:0 0 12px;border-bottom:1px solid #e0e7f1}
+.content-module-button{border:1px solid #d3dced!important;background:#fff!important;color:#314261!important;border-radius:8px;padding:9px 13px;max-width:100%;overflow-wrap:anywhere;text-align:left}
+.content-module-button.is-active{background:#edf3ff!important;border-color:#4569dc!important;color:#2045a2!important;font-weight:650}
+.content-module-note{color:#566681;font-size:.84rem;margin-bottom:10px}
+
+
+/* v15: fullscreen quiz submission progress inside the Canvas iframe */
+.quiz-submit-overlay[hidden] { display: none !important; }
+.quiz-submit-overlay {
+  position: fixed; z-index: 9999; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  padding: 18px; box-sizing: border-box;
+  background: rgba(18, 32, 59, .67);
+  backdrop-filter: blur(3px);
+}
+.quiz-submit-loading-card {
+  width: min(420px, 100%); box-sizing: border-box;
+  padding: 34px 28px; text-align: center;
+  background: #fff; border-radius: 18px;
+  box-shadow: 0 24px 64px rgba(5, 20, 50, .25);
+  color: #243653;
+}
+.quiz-submit-loading-card h2 { margin: 20px 0 10px; font-size: 1.18rem; font-weight: 750; }
+.quiz-submit-loading-card p { margin: 0; line-height: 1.6; color: #52637d; }
+.quiz-submit-loading-card .quiz-submit-wait { margin-top: 14px; font-size: .82rem; color: #667791; }
+.quiz-submit-spinner {
+  display: block; width: 48px; height: 48px; margin: 0 auto;
+  border-radius: 50%; border: 5px solid #e4ecfd;
+  border-top-color: #3767db;
+  animation: quiz-submit-spin .9s linear infinite;
+}
+@keyframes quiz-submit-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .quiz-submit-spinner { animation-duration: 2s; }
+}
+body.quiz-submitting { overflow: hidden !important; }
+
+/* v21: preserve the v20 playlist layout; show a bounded visible seeker. */
+#studio .seek-control{display:flex;align-items:center;flex:1 1 270px;min-width:160px;gap:10px;flex-wrap:wrap}
+#studio .seek-label{font-size:.79rem;color:#394967;white-space:nowrap}
+#studio #video-seek{flex:1 1 160px;min-width:100px;width:auto;margin:0;cursor:pointer;
+  accent-color:#315cba;background:transparent}
+#studio #video-seek::-webkit-slider-runnable-track{height:6px;border-radius:10px;
+  background:linear-gradient(to right,#315cba 0 var(--play-percent),#99b4e8 var(--play-percent) var(--watched-percent),#dfe6f1 var(--watched-percent) 100%)}
+#studio #video-seek::-moz-range-track{height:6px;border-radius:10px;
+  background:linear-gradient(to right,#315cba 0 var(--play-percent),#99b4e8 var(--play-percent) var(--watched-percent),#dfe6f1 var(--watched-percent) 100%)}
+#studio .seek-watched-label{font-size:.74rem;color:#52627c;white-space:nowrap}
+@media(max-width:640px){#studio .seek-control{order:5;flex-basis:100%}}
+
+/* v22: an extra faculty-only playlist tab must stay visible in Canvas iframes. */
+#studio .tabs { flex-wrap: wrap; }
+
+/* Quiz management and grades: constrain flexible content inside the iframe. */
+#studio #quizadmin-panel, #studio #grades-panel { min-width: 0; }
+#studio :is(.quiz-admin-heading, .quiz-grades-heading) { align-items: flex-start; flex-wrap: wrap; }
+#studio :is(.quiz-admin-heading, .quiz-grades-heading) > div:first-child { flex: 1 1 300px; min-width: 0; }
+#studio :is(.quiz-admin-heading, .quiz-grades-heading) .grade-actions { display: flex; flex-wrap: wrap; gap: 8px; max-width: 100%; }
+#studio :is(.quiz-admin-heading, .quiz-grades-heading) button { min-width: 74px; max-width: 100%; margin: 0; white-space: nowrap; flex-shrink: 0; }
+#studio :is(#tab-quizadmin, #tab-grades) { white-space: nowrap; flex-shrink: 0; }
+#studio .quiz-lti-info { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 12px; margin: 0 0 18px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: #f6f9fe; }
+#studio .quiz-lti-info > div { min-width: 0; }
+#studio .quiz-lti-info dt { color: var(--soft); font-size: .75rem; }
+#studio .quiz-lti-info dd { margin: 5px 0 0; color: var(--ink); font-size: .8125rem; line-height: 1.6; overflow-wrap: anywhere; }
+#studio #quiz-admin-list { min-width: 0; margin-bottom: 18px; }
+#studio .quiz-admin-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 18px; min-width: 0; padding: 18px; }
+#studio .quiz-admin-copy { display: flex; flex-direction: column; gap: 9px; min-width: 0; }
+#studio .quiz-admin-title { color: var(--ink); font-size: .96rem; line-height: 1.6; word-break: keep-all; overflow-wrap: anywhere; }
+#studio .quiz-admin-meta { color: var(--soft); font-size: .75rem; }
+#studio .quiz-admin-connections { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+#studio .quiz-admin-connections span { max-width: 100%; padding: 4px 8px; border-radius: 6px; background: #f0f5fd; color: #526b91; font-size: .75rem; line-height: 1.6; word-break: keep-all; overflow-wrap: anywhere; }
+#studio .quiz-admin-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; max-width: 100%; }
+#studio .quiz-admin-actions > button { flex: 0 0 auto; min-width: 64px; min-height: 38px; max-width: 100%; margin: 0; padding: 9px 12px; white-space: nowrap; font-size: .8125rem; }
+#studio #quiz-edit-form { margin-bottom: 18px; }
+#studio #quiz-edit-form button { min-width: 64px; white-space: nowrap; }
+#studio .quiz-grade-summary { margin-top: 18px; }
+#studio .quiz-grades-scroll { min-width: 0; max-width: 100%; border: 1px solid var(--line); border-radius: 12px; }
+#studio .quiz-grades-scroll:focus-visible { outline: 2px solid #8a9dff; outline-offset: -2px; }
+#studio .quiz-grades-table { min-width: 920px; }
+#studio .quiz-grades-table :is(th, td) { white-space: nowrap; overflow-wrap: normal; word-break: keep-all; }
+#studio .quiz-grades-table :is(.quiz-grades-title, .quiz-grades-module) { min-width: 180px; max-width: 300px; white-space: normal; overflow-wrap: anywhere; line-height: 1.6; }
+#studio .quiz-grades-table .quiz-grades-score { text-align: right; font-variant-numeric: tabular-nums; }
+#studio .quiz-grades-table .quiz-grades-empty { height: 110px; padding: 24px; color: var(--soft); text-align: center; white-space: normal; }
+#studio .quiz-grades-table tbody tr:hover { background: #f7faff; }
+#studio #legacy-reconcile-list .history-card { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+#studio #legacy-reconcile-list :is(strong, p, select) { min-width: 0; margin: 0; overflow-wrap: anywhere; }
+#studio #legacy-reconcile-list button { justify-self: start; min-width: 120px; margin: 0; white-space: nowrap; }
+@media (max-width: 760px) {
+  #studio .quiz-admin-card { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  #studio .quiz-admin-actions { justify-content: flex-start; }
+}
+@media (max-width: 420px) {
+  #studio .quiz-admin-card { padding: 14px; }
+  #studio .quiz-admin-actions { gap: 7px; }
+  #studio .quiz-grade-summary { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+}
+
+
+.video-materials { margin: 16px 0 0; padding: 16px; border-top: 1px solid #dbe3ed; }
+.video-materials h3 { margin: 0 0 12px; }
+.material-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; }
+.material-row span { min-width: 0; overflow-wrap: anywhere; }
+.material-row button { flex-shrink: 0; }
+#material-upload-form { margin-top: 16px; }
+
+/* Mentorix Studio — 컨트롤 스타일만 변경
+   기존 레이아웃/탭/플레이어/표 스타일은 그대로 유지합니다. */
+
+/* 1. 파일 선택: 네이티브 동작은 유지하고 외형만 개선 */
+#studio :is(#upload-form, #material-upload-form) input[type="file"] {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 50px;
+  padding: 7px 12px 7px 7px;
+  border: 1px dashed #bfcee0;
+  border-radius: 11px;
+  background: #f8fafc;
+  color: #64748b;
+  font: inherit;
+  font-size: 13px;
+  line-height: 30px;
+  cursor: pointer;
+  transition: border-color .18s ease, background-color .18s ease, box-shadow .18s ease;
+}
+#studio :is(#upload-form, #material-upload-form) input[type="file"]::file-selector-button {
+  margin-right: 12px;
+  padding: 8px 14px;
+  border: 1px solid #d6e0ed;
+  border-radius: 8px;
+  background: #fff;
+  color: #29496f;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.3;
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgb(15 23 42 / 7%);
+  transition: background-color .18s ease, border-color .18s ease;
+}
+#studio :is(#upload-form, #material-upload-form) input[type="file"]:hover {
+  background: #f1f5fb;
+  border-color: #94b4df;
+}
+#studio :is(#upload-form, #material-upload-form) input[type="file"]:hover::file-selector-button {
+  background: #edf4ff;
+  border-color: #bfd2ed;
+}
+#studio :is(#upload-form, #material-upload-form) input[type="file"]:focus-visible {
+  outline: none;
+  border-color: #4f81d9;
+  box-shadow: 0 0 0 3px rgb(79 129 217 / 15%);
+}
+
+/* 2. 옵션 선택(dropdown): 단정한 테두리와 화살표 */
+#studio select {
+  box-sizing: border-box;
+  min-height: 43px;
+  padding: 10px 38px 10px 13px;
+  border: 1px solid #d7e0ea;
+  border-radius: 9px;
+  background-color: #fff;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%2364778e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  color: #334155;
+  font: inherit;
+  font-size: 14px;
+  appearance: none;
+  -webkit-appearance: none;
+  transition: border-color .18s ease, box-shadow .18s ease;
+}
+#studio select:hover { border-color: #aabdd4; }
+#studio select:focus-visible {
+  outline: none;
+  border-color: #4f81d9;
+  box-shadow: 0 0 0 3px rgb(79 129 217 / 15%);
+}
+
+/* 3. 업로드·퀴즈·모듈 설정 화면의 실행/취소 버튼만 개선 */
+#studio :is(#upload-form, #material-upload-form, #video-module-bind-form,
+            #quiz-answer-form, #quiz-edit-form, #quiz-create-form) button,
+#studio :is(#issue-key, #copy-key) {
+  padding: 10px 17px;
+  min-height: 42px;
+  border: 1px solid #2859b8;
+  border-radius: 9px;
+  background: #3268cf;
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.35;
+  cursor: pointer;
+  box-shadow: 0 2px 5px rgb(31 70 141 / 12%);
+  transition: background-color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+#studio :is(#upload-form, #material-upload-form, #video-module-bind-form,
+            #quiz-answer-form, #quiz-edit-form, #quiz-create-form) button:hover:not(:disabled),
+#studio :is(#issue-key, #copy-key):hover:not(:disabled) {
+  background: #285bb9;
+  box-shadow: 0 4px 10px rgb(31 70 141 / 16%);
+}
+#studio :is(#upload-form, #material-upload-form, #video-module-bind-form,
+            #quiz-answer-form, #quiz-edit-form, #quiz-create-form) button:active:not(:disabled),
+#studio :is(#issue-key, #copy-key):active:not(:disabled) { transform: translateY(1px); }
+#studio :is(#upload-form, #material-upload-form, #video-module-bind-form,
+            #quiz-answer-form, #quiz-edit-form, #quiz-create-form) button:focus-visible,
+#studio :is(#issue-key, #copy-key):focus-visible {
+  outline: 3px solid rgb(79 129 217 / 27%);
+  outline-offset: 2px;
+}
+#studio :is(#upload-form, #material-upload-form, #video-module-bind-form,
+            #quiz-answer-form, #quiz-edit-form, #quiz-create-form) button.secondary,
+#studio :is(#issue-key, #copy-key) {
+  border-color: #d7e0ea;
+  background: #fff;
+  color: #40536e;
+  box-shadow: 0 1px 2px rgb(15 23 42 / 5%);
+}
+#studio :is(#upload-form, #material-upload-form, #video-module-bind-form,
+            #quiz-answer-form, #quiz-edit-form, #quiz-create-form) button.secondary:hover:not(:disabled),
+#studio :is(#issue-key, #copy-key):hover:not(:disabled) {
+  background: #f4f7fb;
+  border-color: #b5c8e0;
+}
+#studio :is(#upload-form, #material-upload-form, #video-module-bind-form,
+            #quiz-answer-form, #quiz-edit-form, #quiz-create-form) button:disabled,
+#studio :is(#issue-key, #copy-key):disabled {
+  opacity: .55;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #studio :is(#upload-form, #material-upload-form) input[type="file"],
+  #studio :is(#upload-form, #material-upload-form) input[type="file"]::file-selector-button,
+  #studio select,
+  #studio :is(#upload-form, #material-upload-form, #video-module-bind-form,
+              #quiz-answer-form, #quiz-edit-form, #quiz-create-form) button,
+  #studio :is(#issue-key, #copy-key) { transition: none; }
+}

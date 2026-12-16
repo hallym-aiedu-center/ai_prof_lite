@@ -1,0 +1,8 @@
+<link rel="stylesheet" href="/static/textbooks.css?v=20261014-1">
+<script src="/static/textbooks.js?v=20261014-detail-tabs" defer></script>
+<div id="tb-feedback" class="tb-feedback" role="status" aria-live="polite" hidden></div>
+<div id="tb-messages" hidden>
+{% for name in ('network_error', 'request_failed', 'request_accepted', 'references_none', 'draft_restored', 'draft_saved', 'saved', 'tested', 'key_required', 'key_unavailable', 'key_unverified', 'key_verified', 'key_failed', 'key_loading', 'key_test_new', 'key_test_saved', 'key_check_error', 'slide_count_auto', 'slide_count_help', 'slide_count_help_both', 'slide_count_error', 'topic_error', 'chapters_error', 'audience_error', 'consent_error', 'download_error', 'poll_error', 'submitting', 'submit', 'next', 'test_connection', 'save_key', 'testing', 'saving', 'status.completed', 'status.failed') %}
+<span data-message="{{ name }}">{{ t('textbooks.' ~ name) }}</span>
+{% endfor %}
+</div>

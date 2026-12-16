@@ -198,7 +198,9 @@ async def test_active_session_middleware_skips_static_user_lookup(monkeypatch):
         raise AssertionError("static requests must not query user status")
 
     monkeypatch.setattr(auth_session, "get_user_status", fail_lookup)
-    middleware = auth_session.ActiveSessionMiddleware(app=lambda scope, receive, send: None)
+    middleware = auth_session.ActiveSessionMiddleware(
+        app=lambda scope, receive, send: None
+    )
     request = StarletteRequest(
         {
             "type": "http",

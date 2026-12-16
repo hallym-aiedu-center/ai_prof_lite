@@ -1,0 +1,12 @@
+<section id="lecture-web-sources" class="mg-panel" data-lecture-panel="sources" role="tabpanel"
+         aria-labelledby="lecture-tab-sources" tabindex="0" hidden>
+    <div class="lecture-section-header">
+        <div><h2 id="lecture-web-sources-title">{{ t('lectures.search.sources_title') }}</h2><p>{{ t('lectures.search.sources_desc') }}</p></div>
+        {% if lecture.plan_json and lecture.plan_json.research %}<span class="lecture-detail-count">{{ t('lectures.search.calls', count=lecture.plan_json.research.web_search_calls) }}</span>{% endif %}
+    </div>
+    {% if not lecture.web_search_enabled %}
+    <p class="lecture-detail-empty">{{ t('lectures.search.sources_disabled') }}</p>
+    {% elif lecture.plan_json and lecture.plan_json.web_sources %}
+    <ol class="lecture-sources">{% for source in lecture.plan_json.web_sources %}<li><span class="lecture-slide-number">{{ '%02d'|format(loop.index) }}</span><a href="{{ source.url }}" target="_blank" rel="noopener noreferrer"><span>{{ source.title }}</span><small>{{ source.url }}</small></a></li>{% endfor %}</ol>
+    {% else %}<p class="lecture-detail-empty">{{ t('lectures.search.sources_waiting') if not lecture.plan_json else t('lectures.search.sources_empty') }}</p>{% endif %}
+</section>

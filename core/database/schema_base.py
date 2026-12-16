@@ -160,6 +160,7 @@ async def _create_base_tables(db) -> None:
             review_status TEXT NOT NULL DEFAULT 'not_required',
             source_files_json TEXT,
             reference_mode TEXT NOT NULL DEFAULT 'rag',
+            web_search_enabled INTEGER NOT NULL DEFAULT 0,
 
             moodle_course_id INTEGER,
             moodle_section_num INTEGER,
@@ -258,6 +259,9 @@ async def _upgrade_base_schema(db) -> None:
         "lectures",
         "reference_mode",
         "TEXT NOT NULL DEFAULT 'rag'",
+    )
+    await _add_column_if_missing(
+        db, "lectures", "web_search_enabled", "INTEGER NOT NULL DEFAULT 0"
     )
 
     await _add_column_if_missing(db, "lectures", "run_token", "TEXT")

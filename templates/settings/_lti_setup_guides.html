@@ -1,0 +1,11 @@
+{% for lms in ['canvas', 'moodle', 'blackboard'] %}
+<details class="lti-lms-guide"{% if platform_kind(config) == lms %} open{% endif %}>
+    <summary>{{ {'canvas': 'Canvas', 'moodle': 'Moodle', 'blackboard': 'Blackboard'}[lms] }}</summary>
+    <p>{{ t('lti.guide_' ~ lms) }}</p>
+    {% if lms == 'blackboard' %}
+    <p>{{ t('lti.guide_blackboard_login') }}</p>
+    {% if config.client_id %}<code>{{ outgoing.oidc_login_url }}?client_id={{ config.client_id | urlencode }}</code>{% endif %}
+    {% endif %}
+    <a href="{{ {'canvas': 'https://developerdocs.instructure.com/services/canvas/external-tools/lti/file.lti_dev_key_config', 'moodle': 'https://docs.moodle.org/en/External_tool_settings', 'blackboard': 'https://docs.blackboard.com/docs/blackboard/lti/1.3/register-an-application'}[lms] }}" target="_blank" rel="noopener noreferrer">{{ t('lti.guide_official') }} ↗</a>
+</details>
+{% endfor %}

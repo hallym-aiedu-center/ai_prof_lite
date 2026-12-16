@@ -4,9 +4,9 @@
 
 {% block auth_content %}
 <div class="grid min-h-screen lg:grid-cols-2">
-    <div class="hidden bg-slate-950 p-12 lg:flex lg:flex-col lg:justify-between">
+    <div class="auth-brand-panel hidden bg-slate-950 p-12 lg:flex lg:flex-col lg:justify-between">
         <div class="flex items-center gap-3 text-white">
-            <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-500 font-bold">AI</div>
+            <div class="brand-mark">AI</div>
             <div>
                 <div class="font-semibold">AI Professor Lite</div>
                 <div class="text-xs text-slate-400">{{ t("base.console") }}</div>
@@ -23,7 +23,7 @@
         <div class="text-xs text-slate-500">AI Professor Lite</div>
     </div>
 
-    <div class="flex items-center justify-center bg-white px-6 py-12">
+    <div class="auth-form-panel flex items-center justify-center bg-white px-6 py-12">
         <div class="w-full max-w-md">
             <h2 class="text-2xl font-semibold tracking-tight">{{ t("common.signup") }}</h2>
             <p class="mt-2 text-sm text-slate-500">{{ t("auth.register.desc") }}</p>

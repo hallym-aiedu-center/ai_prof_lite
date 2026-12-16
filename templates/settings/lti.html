@@ -1,0 +1,218 @@
+{% extends "base.html" %}
+{% block title %}{{ t('lti.title') }}{% endblock %}
+{% block header_title %}{{ t('lti.title') }}{% endblock %}
+{% block header_subtitle %}{{ t('lti.subtitle') }}{% endblock %}
+{% block content %}
+{% from 'shared/_management.html' import pagination, empty with context %}
+{% from 'settings/_lti_platform.html' import platform_kind, platform_name %}
+<link rel="stylesheet" href="/static/management.css?v=20261013-1">
+<link rel="stylesheet" href="/static/lti-settings.css?v=20261013-4">
+{% set integrations = integrations | default([]) %}
+{% set canvas_connections = canvas_connections | default({}) %}
+{% set integration_courses = integration_courses | default({}) %}
+{% from 'settings/_lti_course_resources.html' import sync_status, course_section with context %}
+{% set editor_active = editing or (error and not canvas_error) %}
+<div id="lti-settings" class="mg-app mx-auto w-full max-w-6xl min-w-0 space-y-6"
+     data-canvas-sync-url="/settings/lti/canvas/status"
+     data-initial-tab="{{ 'editor' if editor_active else 'connections' }}">
+    <header class="lti-settings-header mg-header">
+        <div><h1>{{ t('lti.heading') }}</h1><p>{{ t('management.lti_intro') }}</p></div>
+        <div class="lti-settings-actions mg-header-actions">
+            <a href="/settings/lti#lti-edit-form" class="mg-button mg-button-primary" data-lti-create>+ {{ t('lti.add_tab') }}</a>
+            <button type="button" id="lti-guide-trigger" class="lti-settings-action lti-settings-help"
+                    aria-haspopup="dialog" aria-controls="lti-guide-drawer" aria-expanded="false">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9"></circle>
+                    <path d="M9.5 9a2.5 2.5 0 0 1 5 .5c0 1.5-2.5 1.8-2.5 3.5"></path>
+                    <path d="M12 16h.01" stroke-linecap="round"></path>
+                </svg>
+                {{ t('lti.guide_action') }}
+            </button>
+        </div>
+    </header>
+    <nav class="lti-settings-tabs" role="tablist" aria-label="{{ t('lti.title') }}">
+        <button type="button" class="lti-settings-tab{% if not editor_active %} is-active{% endif %}"
+                id="lti-tab-connections" data-lti-tab="connections" role="tab"
+                aria-controls="lti-panel-connections" aria-selected="{{ 'false' if editor_active else 'true' }}"
+                tabindex="{{ '-1' if editor_active else '0' }}">{{ t('lti.connections_tab') }} ({{ integrations|length }})</button>
+        <a href="/settings/lti#lti-edit-form" class="lti-settings-tab{% if editor_active %} is-active{% endif %}"
+           id="lti-tab-editor" data-lti-tab="editor" role="tab" aria-controls="lti-edit-form"
+           aria-selected="{{ 'true' if editor_active else 'false' }}"
+           tabindex="{{ '0' if editor_active else '-1' }}">{{ t('lti.add_tab') }}</a>
+    </nav>
+    {% if saved %}
+    <div role="status" class="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-medium text-emerald-700">{{ t('lti.saved') }}</div>
+    {% endif %}
+    {% if deleted %}
+    <div role="status" class="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm font-medium text-slate-700">{{ t('lti.deleted') }}</div>
+    {% endif %}
+    {% if error %}
+    <div role="alert" class="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">{{ error }}</div>
+    {% endif %}
+
+    <dialog id="lti-guide-drawer" class="lti-guide-drawer" aria-labelledby="lti-guide-title">
+        <div class="lti-guide-header">
+            <h2 id="lti-guide-title" class="text-lg font-semibold text-slate-900">{{ t('lti.guide_tab') }}</h2>
+            <button type="button" class="lti-guide-close" data-lti-guide-close aria-label="{{ t('lti.close_guide') }}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <path d="m6 6 12 12M18 6 6 18" stroke-linecap="round"></path>
+                </svg>
+            </button>
+        </div>
+        <div class="lti-guide-body">
+            <section id="lti-panel-guide" class="space-y-4">
+                <h2 class="text-lg font-semibold text-slate-900">{{ t('lti.guide_title') }}</h2>
+                <p class="text-sm text-slate-600">{{ t('lti.guide_help') }} <strong>{{ t('lti.jwk_note') }}</strong></p>
+                <div class="grid gap-4">
+                    <div>
+                        <label for="out_login" class="mb-1 block text-sm font-semibold">OIDC Login Initiation URL</label>
+                        <input id="out_login" type="text" readonly value="{{ outgoing.oidc_login_url }}" class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm select-all">
+                    </div>
+                    <div>
+                        <label for="out_target" class="mb-1 block text-sm font-semibold">Target Link URI</label>
+                        <input id="out_target" type="text" readonly value="{{ outgoing.target_link_uri }}" class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm select-all">
+                    </div>
+                    <div>
+                        <label for="out_redirect" class="mb-1 block text-sm font-semibold">Redirect URI</label>
+                        <input id="out_redirect" type="text" readonly value="{{ outgoing.redirect_uri }}" class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm select-all">
+                    </div>
+                    <div>
+                        <label for="out_method" class="mb-1 block text-sm font-semibold">JWK Method</label>
+                        <input id="out_method" type="text" readonly value="{{ outgoing.jwk_method }}" class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm">
+                    </div>
+                    <div>
+                        <label for="out_jwks" class="mb-1 block text-sm font-semibold">{{ t('lti.public_key') }}</label>
+                        <input id="out_jwks" type="text" readonly value="{{ outgoing.tool_jwks_url }}" class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm select-all">
+                        <p class="mt-1 text-xs text-slate-500">{{ t('lti.json_note') }} <code>{{ outgoing.jwk_kid }}</code></p>
+                    </div>
+                    <div class="rounded-lg bg-white p-4 text-sm text-slate-700">
+                        {% include 'settings/_lti_setup_guides.html' %}
+                        <details class="lti-lms-guide"><summary>{{ t('lti.guide_canvas_advanced') }}</summary>
+                        <p><strong>Canvas Placements</strong>: Course Navigation ({{ t('lti.placements') }}) + <strong>Link Selection ({{ t('lti.link_selection') }})</strong> + <strong>Assignment Selection ({{ t('lti.assignment') }})</strong></p>
+                        <p class="mt-2"><strong>{{ t('lti.ags') }}</strong>: <code>https://purl.imsglobal.org/spec/lti-ags/scope/lineitem</code>, <code>https://purl.imsglobal.org/spec/lti-ags/scope/score</code></p>
+                        <p class="mt-2"><strong>{{ t('lti.nrps') }}</strong>: <code>https://purl.imsglobal.org/spec/lti-nrps/scope/contextmembership.readonly</code></p>
+                        <p class="mt-2"><strong>{{ t('lti.video') }}</strong> {{ t('lti.video_help') }} <strong>{{ t('lti.quiz') }}</strong> {{ t('lti.quiz_help') }}</p>
+                        <p class="mt-2"><strong>{{ t('lti.custom') }}</strong> link_selection → <code>mentorix_picker: video</code>, assignment_selection → <code>mentorix_picker: quiz</code>. {{ t('lti.custom_help') }}</p>
+                        </details>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </dialog>
+    {% set totals = namespace(courses=0, deployments=0) %}
+    {% for item in integrations %}
+        {% set totals.courses = totals.courses + (integration_courses.get(item.id, []) | length) %}
+        {% set totals.deployments = totals.deployments + (item.deployment_ids.split(',') | map('trim') | reject('equalto', '') | list | length) %}
+    {% endfor %}
+    <section class="mg-stats" data-connections-summary aria-label="{{ t('management.connection_summary') }}">
+        <div class="mg-stat"><span>{{ t('management.total_connections') }}</span><strong>{{ integrations | length }}</strong></div>
+        <div class="mg-stat"><span>{{ t('lti.linked_courses') }}</span><strong id="lti-summary-courses">{{ totals.courses }}</strong></div>
+        <div class="mg-stat"><span>Deployment</span><strong>{{ totals.deployments }}</strong></div>
+    </section>
+    <section id="lti-panel-connections" class="lti-settings-panel mg-panel space-y-4" data-lti-panel="connections" role="tabpanel" aria-labelledby="lti-tab-connections" tabindex="0"{% if editor_active %} hidden{% endif %}>
+        <div><h2>{{ t('lti.connections_title') }}</h2><p class="text-sm text-slate-500">{{ t('lti.connections_help') }}</p></div>
+        <div id="lti-connection-manager" data-list-i18n='{{ {"results": t("management.results"), "page_of": t("management.page_of"), "page": t("management.page")} | tojson | forceescape }}'>
+            <div class="mg-filterbar" role="search" aria-label="{{ t('management.connection_search') }}">
+                <div class="mg-search"><label class="mg-sr-only" for="lti-connection-search">{{ t('management.connection_search') }}</label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><input id="lti-connection-search" class="mg-input" type="search" maxlength="200" placeholder="{{ t('management.connection_search') }}"></div>
+                <div class="mg-filter"><label class="mg-sr-only" for="lti-connection-filter">{{ t('lti.filter_label') }}</label><select id="lti-connection-filter" class="mg-input"><option value="">{{ t('lti.filter_all') }}</option><option value="canvas">Canvas</option><option value="moodle">Moodle</option><option value="blackboard">Blackboard</option></select></div>
+            </div>
+            <div class="mg-caption"><span id="lti-connection-results" role="status" aria-live="polite"></span><span>{{ t('management.updated_kst') }}</span></div>
+            <div id="lti-connection-list" class="mg-connection-list">
+                {% for item in integrations %}
+                {% set sync = canvas_connections.get(item.id, {}) %}
+                {% set linked_courses = integration_courses.get(item.id, []) %}
+                {% set platform = platform_kind(item) %}
+                <article class="mg-connection" data-connection-platform="{{ platform }}" data-connection-id="{{ item.id }}" data-connection-search="{{ platform_name(item) }} {{ item.display_name or (t('lti.connection_fallback') ~ item.id) }} {{ item.issuer }} {{ item.client_id }} {{ item.allowed_frame_ancestors | default('') }}" data-connection-updated="{{ item.updated_at }}">
+                    <div class="mg-connection-head">
+                        <div><h3 class="mg-connection-title" title="{{ item.display_name or (t('lti.connection_fallback') ~ item.id) }}">{{ item.display_name or (t('lti.connection_fallback') ~ item.id) }}</h3><p class="mg-connection-meta">{{ item.issuer }}</p><p class="mg-connection-meta">Client ID: {{ item.client_id }}</p></div>
+                        <div><span class="lti-platform-label">{{ platform_name(item) }}</span><p class="mg-connection-meta">{{ t('lti.linked_courses') }} <span data-connection-course-count>{{ linked_courses | length }}</span> · Deployment {{ item.deployment_ids.split(',') | map('trim') | reject('equalto', '') | list | length }}</p></div>
+                        <div class="mg-connection-meta">{{ t('lti.updated') }}<br><time data-management-kst datetime="{{ item.updated_at }}">{{ item.updated_at }}</time></div>
+                    </div>
+                    <div class="mg-connection-actions"><span class="mg-connection-meta">#{{ item.id }}</span><div><a href="/settings/lti?edit={{ item.id }}#lti-edit-form" class="mg-button">{{ t('lti.edit') }}</a><form method="post" action="/settings/lti/{{ item.id }}/delete"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button type="submit" class="mg-button mg-connection-delete">{{ t('lti.delete') }}</button></form></div></div>
+                    <details class="mg-connection-details"><summary>{{ t('management.connection_details') }}</summary><div class="mg-connection-body">
+                        <div>{{ sync_status(item, sync) }}
+                <h4 class="text-sm font-semibold text-slate-900">{{ platform_name(item) }} · LTI 1.3</h4>
+                <p class="mg-connection-meta">{{ t('lti.standard_connection_help') }}</p>
+                <p class="mg-connection-meta">Issuer: <code>{{ item.issuer }}</code></p>
+                <p class="mg-connection-meta">OIDC: <code>{{ item.auth_url }}</code></p>
+                <p class="mg-connection-meta">JWKS: <code>{{ item.jwks_url }}</code></p>
+                        </div><div>
+                {{ course_section(item, linked_courses) }}
+                        </div></div>
+                    </details>
+                </article>
+                {% endfor %}
+            </div>
+            {{ empty('lti-connection', t('lti.connections_empty'), '+ ' ~ t('lti.add_tab'), href='/settings/lti#lti-edit-form') }}
+            {{ pagination('lti-connection') }}
+        </div>
+    </section>
+
+    <section id="lti-edit-form" class="lti-settings-panel mg-editor space-y-4" data-lti-panel="editor" role="tabpanel" aria-labelledby="lti-tab-editor" tabindex="0"{% if not editor_active %} hidden{% endif %}>
+        <nav class="lti-settings-breadcrumb" aria-label="{{ t('lti.breadcrumb') }}">
+            <a href="#lti-panel-connections">{{ t('lti.manage_breadcrumb') }}</a>
+            <span aria-hidden="true">›</span>
+            <span aria-current="page">{{ t('lti.edit_tab') if editing else t('lti.add_tab') }}</span>
+        </nav>
+        <h2 id="lti-editor-title" class="text-lg font-semibold text-slate-900">
+            {{ (t('lti.edit_title') ~ editing.id) if editing else t('lti.add_title') }}
+        </h2>
+        <form method="post" action="{{ '/settings/lti/' ~ editing.id ~ '/update' if editing else '/settings/lti/add' }}" class="space-y-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            {% include 'settings/_lti_address_presets.html' %}
+            <div class="grid gap-5 sm:grid-cols-2">
+                <div class="sm:col-span-2">
+                    <label for="display_name" class="mb-2 block text-sm font-semibold">{{ t('lti.name') }}</label>
+                    <input id="display_name" name="display_name" maxlength="100" value="{{ config.display_name }}" placeholder="{{ t('lti.name_placeholder') }}" class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm">
+                </div>
+                <div class="sm:col-span-2">
+                    <label for="issuer" class="mb-2 block text-sm font-semibold">LMS Issuer (iss)</label>
+                    <input id="issuer" name="issuer" type="url" required maxlength="2048" value="{{ config.issuer }}" placeholder="https://canvas.instructure.com" class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm">
+                </div>
+                <div>
+                    <label for="client_id" class="mb-2 block text-sm font-semibold">Client ID</label>
+                    <input id="client_id" name="client_id" required maxlength="255" value="{{ config.client_id }}" autocomplete="off" placeholder="Client ID / Application ID" class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm">
+                </div>
+                <div>
+                    <label for="deployment_ids" class="mb-2 block text-sm font-semibold">Deployment ID</label>
+                    <input id="deployment_ids" name="deployment_ids" required value="{{ config.deployment_ids }}" autocomplete="off" placeholder="ID 1, ID 2" class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm">
+                    <p class="mt-1 text-xs text-slate-500">{{ t('lti.client_hint') }}</p>
+                </div>
+                <div class="sm:col-span-2">
+                    <label for="auth_url" class="mb-2 block text-sm font-semibold">OIDC Authorization URL</label>
+                    <input id="auth_url" name="auth_url" type="url" required maxlength="2048" value="{{ config.auth_url }}" class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm">
+                </div>
+                <div class="sm:col-span-2">
+                    <label for="jwks_url" class="mb-2 block text-sm font-semibold">{{ t('lti.jwks') }}</label>
+                    <input id="jwks_url" name="jwks_url" type="url" required maxlength="2048" value="{{ config.jwks_url }}" class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm">
+                </div>
+                <div class="sm:col-span-2">
+                    <label for="launch_url" class="mb-2 block text-sm font-semibold">{{ t('lti.launch') }}</label>
+                    <input id="launch_url" name="launch_url" type="url" required maxlength="2048" value="{{ config.launch_url }}" class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm">
+                </div>
+                <div class="sm:col-span-2">
+                    <label for="ags_token_url" class="mb-2 block text-sm font-semibold">OAuth2 Access Token URL (AGS · NRPS)</label>
+                    <input id="ags_token_url" name="ags_token_url" type="url" maxlength="2048" value="{{ config.ags_token_url }}" placeholder="https://canvas-lms.mentorix.kr/login/oauth2/token" class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm">
+                </div>
+                <div class="sm:col-span-2">
+                    <label for="allowed_frame_ancestors" class="mb-2 block text-sm font-semibold">{{ t('lti.frame') }}</label>
+                    <input id="allowed_frame_ancestors" name="allowed_frame_ancestors" required value="{{ config.allowed_frame_ancestors }}" placeholder="https://canvas.example.ac.kr" class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm">
+                    <p class="mt-1 text-xs text-slate-500">{{ t('lti.frame_help') }}</p>
+                </div>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-4 border-t border-slate-100 pt-5">
+                <span class="text-xs text-slate-500">{{ t('lti.unique') }}</span>
+                <div class="flex items-center gap-3">
+                    {% if editing %}<a href="/settings/lti" class="mg-button">{{ t('lti.cancel') }}</a>{% else %}<a href="#lti-panel-connections" class="mg-button">← {{ t('lti.connections_tab') }}</a>{% endif %}
+                    <button type="submit" class="rounded-xl bg-slate-950 px-5 py-3 text-sm font-semibold text-white hover:bg-slate-800">{{ t('lti.save') if editing else t('lti.create') }}</button>
+                </div>
+            </div>
+        </form>
+    </section>
+</div>
+<script src="/static/management-list.js?v=20261013-1" defer></script>
+<script src="/static/lti-management.js?v=20261013-3" defer></script>
+<script src="/static/lti-settings-tabs.js?v=20261013-1" defer></script>
+<script src="/static/lti-address-presets.js?v=20261013-2" defer></script>
+<script src="/static/lti-canvas-sync.js?v=20261013-1" defer></script>
+{% endblock %}

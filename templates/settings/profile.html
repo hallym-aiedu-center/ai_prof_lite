@@ -1,140 +1,29 @@
 {% extends "base.html" %}
-
 {% block title %}{{ t("settings.profile.title") }}{% endblock %}
 {% block header_title %}{{ t("common.profile") }}{% endblock %}
-{% block header_subtitle %}{{ t("settings.profile.subtitle") }}{% endblock %}
-
+{% block header_subtitle %}{{ t("settings.account.subtitle") }}{% endblock %}
 {% block content %}
-<div class="mx-auto max-w-3xl">
-    {% if saved %}
-    <div class="mb-5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
-        {{ t("settings.profile.saved") }}
-    </div>
-    {% endif %}
-
-    <div class="rounded-2xl border border-slate-200 bg-white shadow-panel">
-        <div class="border-b border-slate-200 px-6 py-5">
-            <h1 class="font-semibold">{{ t("settings.profile.heading") }}</h1>
-            <p class="mt-1 text-sm text-slate-500">{{ t("settings.profile.desc") }}</p>
-        </div>
-
-        <form method="post" action="/settings/profile" class="space-y-6 p-6">
-            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-
-            <div>
-                <label class="mb-2 block text-sm font-medium">{{ t("common.email") }}</label>
-                <input value="{{ user.email }}" disabled
-                       class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-500">
-            </div>
-
-            <div class="grid gap-5 sm:grid-cols-2">
-                <div>
-                    <label class="mb-2 block text-sm font-medium">{{ t("common.name") }}</label>
-                    <input name="name" value="{{ user.name or '' }}"
-                           class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500">
-                </div>
-                <div>
-                    <label class="mb-2 block text-sm font-medium">{{ t("common.nickname") }}</label>
-                    <input name="nickname" value="{{ user.nickname or '' }}"
-                           class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500">
-                </div>
-            </div>
-
-            <div class="grid gap-5 sm:grid-cols-2">
-                <div>
-                    <label class="mb-2 block text-sm font-medium">{{ t("common.phone") }}</label>
-                    <input name="phone" value="{{ user.phone or '' }}"
-                           class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500">
-                </div>
-                <div>
-                    <label class="mb-2 block text-sm font-medium">{{ t("common.default_language") }}</label>
-                    <select name="language"
-                            class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500">
-                        {% for code, name in language_options() %}
-                        <option value="{{ code }}" {% if current_language_preference() == code %}selected{% endif %}>{% if code == 'auto' %}{{ t("common.auto_browser") }}{% else %}{{ name }}{% endif %}</option>
-                        {% endfor %}
-                    </select>
-                </div>
-            </div>
-
-
-            <div class="rounded-2xl border border-indigo-100 bg-indigo-50/60 p-5">
-                <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-                    <div class="flex-1">
-                        <label class="mb-2 block text-sm font-semibold">{{ t("settings.profile.openai_budget") }}</label>
-                        {% if openai_server_mode %}
-                        <input value="{% if openai_usage.budget is none %}{{ t("settings.profile.no_limit") }}{% else %}${{ '%.2f'|format(openai_usage.budget) }}{% endif %}" disabled
-                               class="w-full rounded-xl border border-indigo-200 bg-slate-100 px-4 py-3 text-sm text-slate-600">
-                        <p class="mt-2 text-xs leading-5 text-slate-500">{{ t("settings.profile.server_budget_help") }}</p>
-                        {% else %}
-                        <input name="openai_budget_usd" type="number" min="0.01" max="100000" step="0.01"
-                               value="{{ '%.2f'|format(user.openai_budget_usd) if user.openai_budget_usd is not none else '' }}"
-                               placeholder="{{ t("settings.profile.budget_placeholder") }}"
-                               class="w-full rounded-xl border border-indigo-200 bg-white px-4 py-3 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500">
-                        <p class="mt-2 text-xs leading-5 text-slate-500">{{ t("settings.profile.budget_help") }}</p>
-                        {% endif %}
-                    </div>
-                    <div class="grid min-w-56 grid-cols-2 gap-2 text-xs">
-                        <div class="rounded-xl bg-white p-3"><div class="text-slate-400">{{ t("settings.usage.spent") }}</div><div class="mt-1 font-bold">${{ '%.4f'|format(openai_usage.spent) }}</div></div>
-                        <div class="rounded-xl bg-white p-3"><div class="text-slate-400">{{ t("settings.usage.remaining") }}</div><div class="mt-1 font-bold">{% if openai_usage.remaining is none %}{{ t("common.unlimited") }}{% else %}${{ '%.4f'|format(openai_usage.remaining) }}{% endif %}</div></div>
-                    </div>
-                </div>
-            </div>
-
-            {% if openai_usage.breakdown %}
-            <div class="rounded-2xl border border-slate-200 bg-slate-50 p-5">
-                <h2 class="text-sm font-semibold text-slate-700">{{ t("settings.profile.usage_breakdown") }}</h2>
-                <div class="mt-3 grid gap-3 sm:grid-cols-4">
-                    {% for kind, amount in openai_usage.breakdown.items() %}
-                    <div class="rounded-xl bg-white p-3 text-xs">
-                        <div class="uppercase tracking-wide text-slate-400">{{ kind }}</div>
-                        <div class="mt-1 text-sm font-bold">${{ '%.4f'|format(amount) }}</div>
-                    </div>
-                    {% endfor %}
-                </div>
-            </div>
-            {% endif %}
-
-            <div class="flex justify-end">
-                <button class="rounded-xl bg-slate-950 px-5 py-3 text-sm font-semibold text-white hover:bg-slate-800">
-                    {{ t("common.save") }}
-                </button>
-            </div>
-        </form>
-    </div>
-
-    <div class="mt-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-panel">
-        <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-                <h2 class="font-semibold">{{ t("common.openai_usage") }}</h2>
-                <p class="mt-1 text-sm text-slate-500">{{ t("settings.profile.usage_desc") }}</p>
-            </div>
-            <a href="/settings/openai-usage" class="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">{{ t("settings.profile.view_usage") }}</a>
-        </div>
-    </div>
-
-    <div class="mt-6 rounded-2xl border border-rose-200 bg-white shadow-panel">
-        <div class="border-b border-rose-100 px-6 py-5">
-            <h2 class="font-semibold text-rose-700">{{ t("settings.profile.delete_account") }}</h2>
-            <p class="mt-1 text-sm text-slate-500">{{ t("settings.profile.delete_desc") }}</p>
-        </div>
-        <form method="post" action="/settings/account/delete" class="space-y-4 p-6">
-            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-            {% if delete_failed %}
-            <div class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">{{ t("settings.profile.delete_failed") }}</div>
-            {% endif %}
-            <div class="grid gap-4 sm:grid-cols-2">
-                <div>
-                    <label class="mb-2 block text-sm font-medium">{{ t("settings.profile.current_password") }}</label>
-                    <input name="password" type="password" autocomplete="current-password" required class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm focus:border-rose-500 focus:ring-2 focus:ring-rose-500">
-                </div>
-                <div>
-                    <label class="mb-2 block text-sm font-medium">{{ t("settings.profile.confirmation") }}</label>
-                    <input name="confirmation" required placeholder="{{ t("settings.profile.delete_account") }}" class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm focus:border-rose-500 focus:ring-2 focus:ring-rose-500">
-                </div>
-            </div>
-            <button type="submit" class="danger-button w-full rounded-xl px-5 py-3.5 text-sm font-bold">{{ t("settings.profile.delete_account") }}</button>
-        </form>
-    </div>
+{% set selected_tab = account_tab | default('withdrawal' if delete_failed else 'connections' if active_page == 'credentials' else 'usage' if active_page == 'openai_usage' else 'profile') %}
+<link rel="stylesheet" href="/static/account-settings.css?v=20261014-profile-size">
+<div id="account-settings" class="account-settings" data-initial-tab="{{ selected_tab }}">
+    <header class="account-heading"><h1>{{ t('common.profile') }}</h1><p>{{ t('settings.account.subtitle') }}</p></header>
+    <nav class="account-tabs" role="tablist" aria-label="{{ t('settings.account.tabs_label') }}">
+        {% for key, label in [('profile', 'common.profile'), ('usage', 'common.openai_usage'), ('connections', 'common.connection_settings'), ('withdrawal', 'settings.profile.delete_account')] %}
+        <a href="/settings/profile?tab={{ key }}" id="account-tab-{{ key }}" class="account-tab{{ ' is-active' if selected_tab == key else '' }}" data-account-tab="{{ key }}" role="tab" aria-controls="account-panel-{{ key }}" aria-selected="{{ 'true' if selected_tab == key else 'false' }}" tabindex="{{ '0' if selected_tab == key else '-1' }}">{{ t(label) }}</a>
+        {% endfor %}
+    </nav>
+    {% for key, partial in [('profile', 'settings/_profile_panel.html'), ('usage', 'settings/_usage_panel.html'), ('connections', 'settings/_credentials_panel.html'), ('withdrawal', 'settings/_withdrawal_panel.html')] %}
+    <section id="account-panel-{{ key }}" data-account-panel="{{ key }}" role="tabpanel" aria-labelledby="account-tab-{{ key }}" tabindex="0"{% if selected_tab != key %} hidden{% endif %}>
+        {# An older worker may still supply only its original page context. #}
+        {% if (key == 'profile' and openai_usage is defined and openai_server_mode is defined) or (key == 'usage' and usage_events is defined) or (key == 'connections' and providers is defined) or key == 'withdrawal' %}
+            {% if key == 'usage' %}<div class="account-usage-heading"><h2>{{ t('common.openai_usage') }}</h2><a href="/settings/openai-usage" class="account-refresh">{{ t('management.refresh') }}</a></div>{% endif %}
+            {% include partial %}
+        {% else %}
+            <a class="account-tab" href="{{ '/settings/profile' if key == 'profile' else '/settings/openai-usage' if key == 'usage' else '/settings/credentials' }}">{{ t('common.profile' if key == 'profile' else 'common.openai_usage' if key == 'usage' else 'common.connection_settings') }} →</a>
+        {% endif %}
+    </section>
+    {% endfor %}
 </div>
+<script src="/static/account-settings.js?v=20261014-withdrawal-tab" defer></script>
+<script src="/static/openai-usage-pagination.js" defer></script>
 {% endblock %}

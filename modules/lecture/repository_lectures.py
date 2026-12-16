@@ -27,6 +27,7 @@ async def create_lecture(
     source_files: list[dict] | None = None,
     reference_mode: str = "rag",
     initial_status: str = "queued",
+    web_search_enabled: bool = False,
 ) -> int:
     if reference_mode not in {"rag", "full"}:
         raise ValueError("reference_mode must be 'rag' or 'full'.")
@@ -58,6 +59,7 @@ async def create_lecture(
                 review_status,
                 source_files_json,
                 reference_mode,
+                web_search_enabled,
                 moodle_course_id,
                 moodle_section_num,
                 moodle_deploy_mode,
@@ -65,7 +67,7 @@ async def create_lecture(
                 upload_to_moodle,
                 portrait_path
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 user_id,
@@ -83,6 +85,7 @@ async def create_lecture(
                 "pending" if review_before_video else "not_required",
                 json.dumps(source_files or [], ensure_ascii=False),
                 reference_mode,
+                1 if web_search_enabled else 0,
                 moodle_course_id,
                 moodle_section_num,
                 moodle_deploy_mode,
@@ -125,6 +128,7 @@ async def update_lecture(
         "review_before_video",
         "source_files_json",
         "reference_mode",
+        "web_search_enabled",
         "pptx_path",
         "narration_path",
         "slides_video_path",
@@ -188,7 +192,9 @@ async def update_lecture(
             params,
         )
 
-        if (run_token is not None or publish_lease_token is not None) and cursor.rowcount != 1:
+        if (
+            run_token is not None or publish_lease_token is not None
+        ) and cursor.rowcount != 1:
             raise LeaseLost("This worker no longer owns the lecture.")
 
         await db.commit()

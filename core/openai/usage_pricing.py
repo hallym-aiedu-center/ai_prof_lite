@@ -15,11 +15,19 @@ class TokenRate:
 
 
 _TEXT_RATES = {
+    # Standard short-context rates, verified against official API pricing.
+    "gpt-6.1-sol": TokenRate(2.0, 10.0, 0.10),
+    "gpt-6-astra": TokenRate(10.0, 50.0, 1.0),
+    "gpt-6-luna": TokenRate(0.10, 0.50, 0.01),
+    # https://developers.openai.com/api/docs/models/gpt-5.6-sol
+    # Promotional standard rates, available at least through 2026-11-21.
+    "gpt-5.6-sol": TokenRate(4.0, 20.0, 0.40),
     "gpt-5.1": TokenRate(1.25, 10.0, 0.125),
     "gpt-5": TokenRate(1.25, 10.0, 0.125),
     "gpt-4.1": TokenRate(2.0, 8.0, 0.50),
     "gpt-4o-mini": TokenRate(0.15, 0.60, 0.075),
 }
+_TEXT_MODEL_ALIASES = {"gpt-5.6": "gpt-5.6-sol"}
 _EMBEDDING_RATES = {
     "text-embedding-3-small": 0.02,
     "text-embedding-3-large": 0.13,
@@ -30,6 +38,8 @@ _IMAGE_RATES = {
     # text input / image input / image output, USD per 1M tokens
     "gpt-image-2": (2.5, 4.0, 15.0),
     "gpt-image-1": (5.0, 10.0, 40.0),
+    "gpt-image-2.5-flare": (5.0, 8.0, 30.0),
+    "gpt-image-2.5-sunburst": (5.0, 8.0, 30.0),
 }
 _IMAGE_OUTPUT_PRICE = {
     "gpt-image-2": {
@@ -66,6 +76,8 @@ def _bool_env(name: str, default: bool) -> bool:
 
 def _normalize_model(model: str) -> str:
     value = str(model or "").strip()
+    # Exact aliases only: other GPT-5.6 variants have their own prices.
+    value = _TEXT_MODEL_ALIASES.get(value, value)
     families = sorted(
         {*_TEXT_RATES, *_EMBEDDING_RATES, *_IMAGE_RATES, *_TTS_MODELS},
         key=len,

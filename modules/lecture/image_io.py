@@ -18,7 +18,9 @@ def atomic_write_bytes(path: Path, content: bytes) -> None:
         temporary.unlink(missing_ok=True)
 
 
-def save_image_atomic(image: Image.Image, path: Path, image_format: str = "PNG") -> None:
+def save_image_atomic(
+    image: Image.Image, path: Path, image_format: str = "PNG"
+) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_name(f".{path.name}.{uuid4().hex}.tmp")
     try:

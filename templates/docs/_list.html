@@ -1,0 +1,52 @@
+{% from "docs/_macros.html" import icon, badge with context %}
+{# During a rolling code update an older worker may still supply only jobs.
+   Keep that list usable; do not invent global totals from a truncated list. #}
+{% set jobs = jobs | default([]) %}
+{% set query = query | default('') %}
+{% set state = state | default('') %}
+{% set page = page | default(1) %}
+{% set pages = pages | default(1) %}
+{% set snapshot = snapshot | default('') %}
+{% set result_count = result_count | default(jobs | length) %}
+{% set running_count = stats.running if stats is defined else (jobs | selectattr('status', 'in', ('queued', 'running')) | list | length) %}
+<div data-list-snapshot="{{ snapshot }}" data-running-count="{{ running_count }}">
+    {% if stats is defined %}
+    <section class="tb-stats" aria-label="{{ t('textbooks.stats_label') }}">
+        {% for key in ('total', 'running', 'completed', 'failed') %}<div class="tb-stat"><span>{{ t('textbooks.stat_' ~ key) }}</span><strong class="tb-stat--{{ key }}">{{ stats[key] }}</strong></div>{% endfor %}
+    </section>
+    {% endif %}
+    <section class="tb-card tb-list-card">
+        <form method="get" action="/textbooks" id="tb-search-form" class="tb-toolbar" role="search">
+            <div class="tb-search"><label class="tb-sr-only" for="tb-search">{{ t('textbooks.search') }}</label>{{ icon('search') }}<input id="tb-search" type="search" name="q" value="{{ query }}" maxlength="500" placeholder="{{ t('textbooks.search_placeholder') }}" class="tb-input"></div>
+            <div class="tb-filter"><label class="tb-sr-only" for="tb-filter">{{ t('textbooks.filter') }}</label><select id="tb-filter" name="status" class="tb-input"><option value="">{{ t('textbooks.all_status') }}</option>{% for value in ('queued','running','completed','failed') %}<option value="{{ value }}" {% if state == value %}selected{% endif %}>{{ t('textbooks.status.' ~ value) }}</option>{% endfor %}</select></div>
+            <button type="submit" class="tb-button">{{ t('textbooks.search') }}</button>
+            <a href="/textbooks" class="tb-button tb-refresh" data-refresh-list aria-label="{{ t('textbooks.refresh') }}" title="{{ t('textbooks.refresh') }}">{{ icon('refresh') }}</a>
+        </form>
+        <div class="tb-list-caption"><span>{{ t('textbooks.results', count=result_count) }}</span><span>{{ t('textbooks.latest') }} · {{ t('textbooks.kst') }}</span></div>
+        <div class="tb-list-body">
+            <div class="tb-list-loading" role="status" hidden><span class="tb-spinner"></span>{{ t('textbooks.loading') }}<div class="tb-skeleton"></div><div class="tb-skeleton"></div><div class="tb-skeleton"></div></div>
+            {% if jobs %}
+            <table class="tb-table"><thead><tr><th scope="col">{{ t('textbooks.topic') }}</th><th scope="col">{{ t('textbooks.status_label') }}</th><th scope="col">{{ t('textbooks.created_at') }}</th><th scope="col">{{ t('textbooks.updated_at') }}</th><th scope="col"><span class="tb-sr-only">{{ t('textbooks.view_detail') }}</span></th></tr></thead>
+            <tbody>{% for job in jobs %}<tr>
+                <td class="tb-title-cell"><a class="tb-title-link" href="/textbooks/{{ job.id }}" title="{{ job.topic }}">{{ job.topic }}</a><span class="tb-row-meta">{{ t('textbooks.chapters') }} {{ job.chapters }} · {{ t('textbooks.edition_' ~ job.edition) }}</span></td>
+                <td data-label="{{ t('textbooks.status_label') }}">{{ badge(job.status) }}</td>
+                <td data-label="{{ t('textbooks.created_at') }}"><time datetime="{{ job.created_at }}" data-kst>{{ kst(job.created_at) if kst is defined else '—' }}</time></td>
+                <td data-label="{{ t('textbooks.updated_at') }}"><time datetime="{{ job.completed_at or job.updated_at }}" data-kst>{{ kst(job.completed_at or job.updated_at) if kst is defined else '—' }}</time></td>
+                <td class="tb-action-cell"><a href="/textbooks/{{ job.id }}" class="tb-text-button" aria-label="{{ job.topic }} · {{ t('textbooks.view_detail') }}">{{ t('textbooks.view_progress') if job.status in ('queued','running') else t('textbooks.view_detail') }}{{ icon('arrow') }}</a></td>
+            </tr>{% endfor %}</tbody></table>
+            {% else %}
+            {% set no_matches = query or state or (stats is defined and stats.total) %}
+            <div class="tb-empty">{{ icon('search' if no_matches else 'document') }}<h2>{{ t('textbooks.no_results') if no_matches else t('textbooks.empty') }}</h2><p>{{ t('textbooks.no_results_desc') if no_matches else t('textbooks.empty_desc') }}</p>
+                {% if no_matches %}<a href="/textbooks" class="tb-button" data-refresh-list>{{ t('textbooks.clear_filters') }}</a>{% else %}<a href="/textbooks?view=create" class="tb-button tb-button--primary">{{ icon('add') }}{{ t('textbooks.create') }}</a>{% endif %}
+            </div>
+            {% endif %}
+        </div>
+        {% if pages > 1 %}<nav class="tb-pagination" aria-label="{{ t('textbooks.pagination') }}"><span class="tb-muted">{{ t('textbooks.page_of', page=page, pages=pages) }}</span><div class="tb-page-buttons">
+            {% if page > 1 %}<a href="{{ page_url(page - 1) }}" class="tb-button" data-list-page>{{ t('textbooks.previous') }}</a>{% else %}<button class="tb-button" disabled>{{ t('textbooks.previous') }}</button>{% endif %}
+            {% if page_numbers.start > 1 %}<a href="{{ page_url(1) }}" class="tb-page-number" data-list-page>1</a>{% if page_numbers.start > 2 %}<span aria-hidden="true">…</span>{% endif %}{% endif %}
+            {% for number in page_numbers %}<a href="{{ page_url(number) }}" class="tb-page-number {% if number == page %}is-current{% endif %}" data-list-page {% if number == page %}aria-current="page"{% endif %}>{{ number }}</a>{% endfor %}
+            {% if page_numbers.stop - 1 < pages %}{% if page_numbers.stop < pages %}<span aria-hidden="true">…</span>{% endif %}<a href="{{ page_url(pages) }}" class="tb-page-number" data-list-page>{{ pages }}</a>{% endif %}
+            {% if page < pages %}<a href="{{ page_url(page + 1) }}" class="tb-button" data-list-page>{{ t('textbooks.next') }}</a>{% else %}<button class="tb-button" disabled>{{ t('textbooks.next') }}</button>{% endif %}
+        </div></nav>{% endif %}
+    </section>
+</div>

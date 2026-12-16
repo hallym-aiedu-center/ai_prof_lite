@@ -22,7 +22,12 @@ def _write_json_atomic(path: Path, value: object) -> None:
 async def update_review_plan(lecture_id: int, plan: dict) -> None:
     """Persist reviewer edits and atomically requeue the paused review job."""
     slides = list(plan.get("slides") or [])
-    validate(instance=plan, schema=lecture_schema_for_slide_count(len(slides)))
+    content = {
+        key: value
+        for key, value in plan.items()
+        if key not in {"web_sources", "research"}
+    }
+    validate(instance=content, schema=lecture_schema_for_slide_count(len(slides)))
 
     db = await get_connection()
     outputs: dict = {}

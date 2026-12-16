@@ -27,6 +27,7 @@ class LectureSubmission:
     moodle_section_num: int | None
     moodle_deploy_mode: str
     moodle_videotracker_cmid: int | None
+    web_search_enabled: bool = False
 
 
 def _optional_int(value: str, label: str, minimum: int = 1) -> int | None:
@@ -59,6 +60,7 @@ def validate_lecture_submission(
     moodle_section_num: str,
     moodle_deploy_mode: str,
     moodle_videotracker_cmid: str,
+    web_search_enabled: bool = False,
 ) -> LectureSubmission:
     title, topic = title.strip(), topic.strip()
     if not title or len(title) > 200 or not topic or len(topic) > 20_000:
@@ -119,6 +121,7 @@ def validate_lecture_submission(
         moodle_section_num=section_num,
         moodle_deploy_mode=moodle_deploy_mode,
         moodle_videotracker_cmid=cmid,
+        web_search_enabled=bool(web_search_enabled),
     )
 
 
@@ -148,6 +151,7 @@ async def persist_lecture_submission(
             review_before_video=submission.review_before_video,
             source_files=source_files,
             reference_mode=submission.reference_mode,
+            web_search_enabled=submission.web_search_enabled,
             moodle_course_id=submission.moodle_course_id,
             moodle_section_num=submission.moodle_section_num,
             moodle_deploy_mode=submission.moodle_deploy_mode,

@@ -16,8 +16,7 @@ async def _resolve_tracker_component(client: MoodleClient) -> str:
     site_info = await client.call("core_webservice_get_site_info")
     functions = site_info.get("functions", []) if isinstance(site_info, dict) else []
     available = {
-        item.get("name") if isinstance(item, dict) else item
-        for item in functions
+        item.get("name") if isinstance(item, dict) else item for item in functions
     }
 
     for component in _TRACKER_COMPONENTS:

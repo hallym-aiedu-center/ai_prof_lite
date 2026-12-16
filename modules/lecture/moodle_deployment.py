@@ -181,8 +181,7 @@ async def deploy_moodle_video(
             # Keep the marker because the remote request may already have committed,
             # but expose the real Moodle/network error for diagnosis.
             raise AmbiguousDeploymentError(
-                "Moodle 영상 업로드/연결 실패: "
-                f"{type(exc).__name__}: {exc}"
+                f"Moodle 영상 업로드/연결 실패: {type(exc).__name__}: {exc}"
             ) from exc
 
         if isinstance(video_result, dict) and video_result.get("success") is False:

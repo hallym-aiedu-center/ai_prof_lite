@@ -1,0 +1,33 @@
+/* Account settings share the application's navy/blue design tokens. */
+.account-settings { width: 100%; max-width: 1152px; min-width: 0; margin: 0 auto; color: var(--brand-ink, #19324d); font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; }
+.account-settings [hidden] { display: none !important; }
+.account-settings *, .account-settings *::before, .account-settings *::after { box-sizing: border-box; }
+.account-heading { margin-bottom: 20px; }
+.account-heading h1 { font-size: clamp(22px,2vw,28px); font-weight: 700; line-height: 1.4; letter-spacing: -.035em; }
+.account-heading p { margin-top: 6px; color: var(--brand-muted, #627b91); }
+.account-tabs { display: flex; flex-wrap: wrap; gap: 8px 24px; border-bottom: 1px solid var(--brand-border, #dce9f1); margin-bottom: 24px; }
+.account-tab { display: inline-flex; align-items: center; min-height: 48px; padding: 10px 2px; border-bottom: 3px solid transparent; color: var(--brand-muted, #627b91); font-weight: 600; text-decoration: none; }
+.account-tab:hover { color: var(--brand-blue, #075eaa); }
+.account-tab.is-active { border-bottom-color: var(--brand-blue, #075eaa); color: var(--brand-blue, #075eaa); }
+.account-settings :is(a,button,input,select,textarea):focus-visible { outline: 3px solid #3aa7c399; outline-offset: 3px; }
+.account-settings [role="tabpanel"] { min-width: 0; scroll-margin-top: 90px; }
+.account-profile-content { width: 100%; min-width: 0; }
+.account-settings .account-profile-card-heading { padding: 24px clamp(20px, 3vw, 32px); }
+.account-profile-card-heading h2 { font-size: clamp(18px, 1.8vw, 20px); line-height: 1.4; }
+.account-settings .account-profile-form { padding: clamp(20px, 3vw, 32px); }
+.account-settings .account-profile-form :is(input:not([type="hidden"]),select) { min-height: 48px; font-size: 15px; }
+.account-settings .grid > *, .account-settings .flex > * { min-width: 0; }
+.account-settings form :is(input,select,textarea) { max-width: 100%; }
+.account-settings form :is(input:not([type="hidden"]),select) { min-height: 44px; }
+.account-settings form button:not(.danger-button) { border-radius: 8px; }
+.account-settings form button.bg-slate-950 { background: var(--brand-blue, #075eaa); }
+.account-settings form button.bg-slate-950:hover { background: #07538e; }
+.account-settings .text-xs { font-size: 13px; }
+.account-settings .table-fixed { table-layout: fixed; }
+.account-settings [data-usage-page-item] { overflow-wrap: anywhere; }
+.account-usage-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.account-usage-heading h2 { font-size: 18px; font-weight: 600; }
+.account-refresh { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 14px; border: 1px solid var(--brand-border, #dce9f1); border-radius: 8px; background: #fff; font-weight: 600; }
+.account-refresh:hover { background: #f5f9fc; }
+.account-settings form .flex.items-center.justify-between { flex-wrap: wrap; }
+@media (max-width: 640px) { .account-tabs { gap: 4px 16px; } .account-tab { font-size: 13px; } .account-settings .min-w-56 { min-width: 0; } }

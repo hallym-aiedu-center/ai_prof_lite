@@ -16,6 +16,7 @@ from core.openai.usage_pricing import (
     _json_override,
     _normalize_model,
     _number,
+    _positive_float_env,
 )
 from core.openai.usage_provider_common import _pricing_snapshot, _request_id
 
@@ -32,6 +33,8 @@ def _image_output_reserve_cost(model: str, *, size: str, quality: str) -> float:
                 return value
     table = _IMAGE_OUTPUT_PRICE.get(base)
     if not table:
+        if base in _IMAGE_RATES or _json_override("image", model):
+            return _positive_float_env("OPENAI_IMAGE_RESERVE_USD", 0.50)
         raise RuntimeError(f"가격 정보가 없는 OpenAI 이미지 모델입니다: {model}")
     quality_key = str(quality or "medium").lower()
     by_size = table.get(quality_key) or table["medium"]
