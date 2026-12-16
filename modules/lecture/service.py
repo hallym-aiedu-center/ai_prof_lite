@@ -4,6 +4,7 @@ from core.jobs.base import Job, JobQueue
 from modules.lecture.cleanup import cleanup_lecture_runs
 from modules.lecture.repository import get_lecture
 from modules.lecture.stages import STAGES, StageContext, run_stage
+from modules.mentorix_studio.auto_publish import safe_publish_finished_lecture
 
 
 async def run_lecture_job(job: Job, queue: JobQueue) -> str:
@@ -11,7 +12,8 @@ async def run_lecture_job(job: Job, queue: JobQueue) -> str:
     if not lecture:
         raise ValueError("강의를 찾을 수 없습니다.")
     if lecture["status"] == "completed":
-        return  # Crash after pipeline completion but before queue acknowledgement.
+        await safe_publish_finished_lecture(job.lecture_id)
+        return "completed"  # Publish recovery after worker crash.
     context = StageContext(job=job, queue=queue, lecture=lecture)
     await cleanup_lecture_runs(job.lecture_id, preserve_tokens={job.token})
     await context.preflight()
@@ -36,5 +38,6 @@ async def run_lecture_job(job: Job, queue: JobQueue) -> str:
         status_message="강의 생성이 완료되었습니다.",
         error_message=None,
     )
+    await safe_publish_finished_lecture(job.lecture_id)
     await cleanup_lecture_runs(job.lecture_id, preserve_tokens={job.token})
     return "completed"

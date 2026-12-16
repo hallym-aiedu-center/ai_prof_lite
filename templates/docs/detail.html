@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}{{ job.topic }} · {{ t("textbooks.detail_title") }}{% endblock %}
+{% block header_title %}{{ t("textbooks.title") }}{% endblock %}
+{% block header_subtitle %}{{ t("textbooks.subtitle") }}{% endblock %}
+{% block content %}
+{% include 'docs/_assets.html' %}
+<div class="tb-app" data-page="job" data-job-id="{{ job.id }}" data-job-status="{{ job.status }}">
+    <div id="tb-job-region">{% include 'docs/_job.html' %}</div>
+</div>
+{% endblock %}

@@ -20,9 +20,25 @@
         <div class="divide-y divide-slate-100">
             {% for lecture in lectures %}
             <a href="/lectures/{{ lecture.id }}" class="grid gap-3 px-6 py-5 hover:bg-slate-50 sm:grid-cols-[1fr_150px_100px] sm:items-center">
-                <div class="min-w-0">
-                    <div class="truncate font-medium">{{ lecture.title }}</div>
-                    <div class="mt-1 line-clamp-1 text-sm text-slate-500">{{ lecture.topic }}</div>
+                <div class="lecture-list-main">
+                    <div class="lecture-list-thumbnail" data-lecture-thumbnail data-error-label="{{ t('lectures.list.thumbnail_unavailable') }}">
+                        <div class="lecture-list-thumbnail-fallback" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                                <rect x="3" y="4" width="18" height="13" rx="2"></rect>
+                                <path d="M8 21h8M12 17v4M7 13l3-3 3 3 3-4 2 4" stroke-linecap="round" stroke-linejoin="round"></path>
+                            </svg>
+                            <span data-thumbnail-message>{% if not lecture.pptx_path and lecture.status in ['completed', 'failed', 'cancelled'] %}{{ t('lectures.list.thumbnail_unavailable') }}{% else %}{{ t('lectures.list.thumbnail_pending') }}{% endif %}</span>
+                        </div>
+                        {% if lecture.pptx_path %}
+                        <img src="/lectures/{{ lecture.id }}/slides/1.png?v={{ (lecture.updated_at or lecture.created_at) | urlencode }}"
+                             alt="{{ t('lectures.list.thumbnail_alt', title=lecture.title) }}"
+                             width="320" height="180" loading="lazy" decoding="async">
+                        {% endif %}
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <div class="truncate font-medium">{{ lecture.title }}</div>
+                        <div class="mt-1 line-clamp-1 text-sm text-slate-500">{{ lecture.topic }}</div>
+                    </div>
                 </div>
                 <div>
                     <div class="mb-1 flex justify-between text-xs text-slate-400">
@@ -60,4 +76,5 @@
         {% endif %}
     </div>
 </div>
+<script src="/static/lecture-list.js" defer></script>
 {% endblock %}

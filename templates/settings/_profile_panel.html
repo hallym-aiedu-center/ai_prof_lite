@@ -1,0 +1,99 @@
+<div class="account-profile-content">
+    {% if saved %}
+    <div class="mb-5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
+        {{ t("settings.profile.saved") }}
+    </div>
+    {% endif %}
+
+    <div class="account-profile-card rounded-2xl border border-slate-200 bg-white shadow-panel">
+        <div class="account-profile-card-heading border-b border-slate-200 px-6 py-5">
+            <h2 class="font-semibold">{{ t("settings.profile.heading") }}</h2>
+            <p class="mt-1 text-sm text-slate-500">{{ t("settings.profile.desc") }}</p>
+        </div>
+
+        <form method="post" action="/settings/profile" class="account-profile-form space-y-6 p-6">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+            <div>
+                <label for="account-email" class="mb-2 block text-sm font-medium">{{ t("common.email") }}</label>
+                <input id="account-email" value="{{ user.email }}" disabled
+                       class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-500">
+            </div>
+
+            <div class="grid gap-5 sm:grid-cols-2">
+                <div>
+                    <label for="account-name" class="mb-2 block text-sm font-medium">{{ t("common.name") }}</label>
+                    <input id="account-name" name="name" value="{{ user.name or '' }}"
+                           class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <div>
+                    <label for="account-nickname" class="mb-2 block text-sm font-medium">{{ t("common.nickname") }}</label>
+                    <input id="account-nickname" name="nickname" value="{{ user.nickname or '' }}"
+                           class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500">
+                </div>
+            </div>
+
+            <div class="grid gap-5 sm:grid-cols-2">
+                <div>
+                    <label for="account-phone" class="mb-2 block text-sm font-medium">{{ t("common.phone") }}</label>
+                    <input id="account-phone" name="phone" value="{{ user.phone or '' }}"
+                           class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <div>
+                    <label for="account-language" class="mb-2 block text-sm font-medium">{{ t("common.default_language") }}</label>
+                    <select id="account-language" name="language"
+                            class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500">
+                        {% for code, name in language_options() %}
+                        <option value="{{ code }}" {% if current_language_preference() == code %}selected{% endif %}>{% if code == 'auto' %}{{ t("common.auto_browser") }}{% else %}{{ name }}{% endif %}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+
+            <div class="rounded-2xl border border-indigo-100 bg-indigo-50/60 p-5">
+                <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+                    <div class="flex-1">
+                        <label for="account-budget" class="mb-2 block text-sm font-semibold">{{ t("settings.profile.openai_budget") }}</label>
+                        {% if openai_server_mode %}
+                        <input id="account-budget" value="{% if openai_usage.budget is none %}{{ t("settings.profile.no_limit") }}{% else %}${{ '%.2f'|format(openai_usage.budget) }}{% endif %}" disabled
+                               class="w-full rounded-xl border border-indigo-200 bg-slate-100 px-4 py-3 text-sm text-slate-600">
+                        <p class="mt-2 text-xs leading-5 text-slate-500">{{ t("settings.profile.server_budget_help") }}</p>
+                        {% else %}
+                        <input id="account-budget" name="openai_budget_usd" type="number" min="0.01" max="100000" step="0.01"
+                               value="{{ '%.2f'|format(user.openai_budget_usd) if user.openai_budget_usd is not none else '' }}"
+                               placeholder="{{ t("settings.profile.budget_placeholder") }}"
+                               class="w-full rounded-xl border border-indigo-200 bg-white px-4 py-3 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500">
+                        <p class="mt-2 text-xs leading-5 text-slate-500">{{ t("settings.profile.budget_help") }}</p>
+                        {% endif %}
+                    </div>
+                    <div class="grid min-w-56 grid-cols-2 gap-2 text-xs">
+                        <div class="rounded-xl bg-white p-3"><div class="text-slate-400">{{ t("settings.usage.spent") }}</div><div class="mt-1 font-bold">${{ '%.4f'|format(openai_usage.spent) }}</div></div>
+                        <div class="rounded-xl bg-white p-3"><div class="text-slate-400">{{ t("settings.usage.remaining") }}</div><div class="mt-1 font-bold">{% if openai_usage.remaining is none %}{{ t("common.unlimited") }}{% else %}${{ '%.4f'|format(openai_usage.remaining) }}{% endif %}</div></div>
+                    </div>
+                </div>
+            </div>
+
+            {% if openai_usage.breakdown %}
+            <div class="rounded-2xl border border-slate-200 bg-slate-50 p-5">
+                <h2 class="text-sm font-semibold text-slate-700">{{ t("settings.profile.usage_breakdown") }}</h2>
+                <div class="mt-3 grid gap-3 sm:grid-cols-4">
+                    {% for kind, amount in openai_usage.breakdown.items() %}
+                    <div class="rounded-xl bg-white p-3 text-xs">
+                        <div class="uppercase tracking-wide text-slate-400">{{ kind }}</div>
+                        <div class="mt-1 text-sm font-bold">${{ '%.4f'|format(amount) }}</div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="flex justify-end">
+                <button class="rounded-xl bg-slate-950 px-5 py-3 text-sm font-semibold text-white hover:bg-slate-800">
+                    {{ t("common.save") }}
+                </button>
+            </div>
+        </form>
+    </div>
+
+</div>

@@ -1,0 +1,40 @@
+{% macro icon(name, extra='') -%}
+<svg class="tb-icon {{ extra }}" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+{% if name == 'document' %}<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>
+{% elif name == 'coursepack' %}<path d="M4 4h16v16H4zM8 8h8M8 12h4M8 16h8M16 11v2"/>
+{% elif name == 'search' %}<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/>
+{% elif name == 'add' %}<path d="M12 5v14M5 12h14"/>
+{% elif name == 'check' %}<path d="m5 12 4 4 10-10"/>
+{% elif name == 'arrow' %}<path d="M5 12h14m-6-6 6 6-6 6"/>
+{% elif name == 'back' %}<path d="M19 12H5m6-6-6 6 6 6"/>
+{% elif name == 'download' %}<path d="M12 3v12m-5-5 5 5 5-5M5 16v4h14v-4"/>
+{% elif name == 'refresh' %}<path d="M20 7v5h-5M4 17v-5h5M6 6a8 8 0 0 1 13 3M5 15a8 8 0 0 0 13 3"/>
+{% elif name == 'close' %}<path d="m6 6 12 12M6 18 18 6"/>
+{% elif name == 'link' %}<path d="m10 13 4-4M8 16l-1 1a4 4 0 0 1-6-6l4-4a4 4 0 0 1 6 0M16 8l1-1a4 4 0 0 1 6 6l-4 4a4 4 0 0 1-6 0"/>
+{% elif name == 'warning' %}<path d="m12 3 10 18H2zM12 9v4M12 17h.01"/>
+{% endif %}</svg>
+{%- endmacro %}
+
+{% macro badge(state) -%}
+<span class="tb-badge tb-badge--{{ state }}"><span class="tb-status-dot" aria-hidden="true"></span>{{ t('textbooks.status.' ~ state) }}</span>
+{%- endmacro %}
+
+{% macro time(value) -%}
+<time datetime="{{ value | default('') }}" data-kst>{{ kst(value) if kst is defined else '—' }}</time>
+{%- endmacro %}
+
+{% macro settings(job) -%}
+<dl class="tb-summary">
+    <div class="tb-summary-wide"><dt>{{ t('textbooks.topic') }}</dt><dd class="tb-topic-full">{{ job.topic }}</dd></div>
+    <div><dt>{{ t('textbooks.audience') }}</dt><dd>{{ job.audience }}</dd></div>
+    <div><dt>{{ t('textbooks.language') }}</dt><dd>{{ {'ko':'한국어','en':'English','ja':'日本語','zh':'中文','es':'Español','fr':'Français','de':'Deutsch'}.get(job.language, job.language) }}</dd></div>
+    <div><dt>{{ t('textbooks.chapters') }}</dt><dd>{{ job.chapters }}</dd></div>
+    <div><dt>{{ t('textbooks.edition') }}</dt><dd>{{ t('textbooks.edition_' ~ job.edition) }}</dd></div>
+    <div><dt>{{ t('textbooks.output_format') }}</dt><dd>{{ t('textbooks.output_format_' ~ (job.output_format | default('docx'))) }}</dd></div>
+    {% if job.output_format | default('docx') in ('pptx', 'both') %}<div><dt>{{ t('textbooks.pptx_slide_count') }}</dt><dd>{{ job.pptx_slide_count if job.pptx_slide_count is defined and job.pptx_slide_count is not none else t('textbooks.slide_count_auto') }}{% if job.edition == 'both' and job.pptx_slide_count is defined and job.pptx_slide_count is not none %} · {{ t('textbooks.slide_count_long_only') }}{% endif %}</dd></div>{% endif %}
+    <div><dt>{{ t('textbooks.references') }}</dt><dd>{% if job.references %}{{ job.references | map(attribute='name') | join(' · ') }}{% else %}{{ t('textbooks.references_none') }}{% endif %}</dd></div>
+    {% if job.output_format | default('docx') != 'pptx' %}<div><dt>{{ t('textbooks.layout') }}</dt><dd>{{ t('textbooks.layout_' ~ job.layout) }}</dd></div>{% endif %}
+    {% if job.output_format | default('docx') != 'pptx' %}<div><dt>{{ t('textbooks.images') }}</dt><dd>{{ t('textbooks.images_' ~ job.images) }}</dd></div>{% endif %}
+    <div><dt>{{ t('textbooks.research') }}</dt><dd>{{ t('textbooks.research_' ~ job.research_depth) }}</dd></div>
+</dl>
+{%- endmacro %}

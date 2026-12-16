@@ -39,6 +39,7 @@ class AuthenticatedUploadMiddleware(BaseHTTPMiddleware):
     """
 
     _PROTECTED_UPLOADS: ClassVar[set[tuple[str, str]]] = {
+        ("POST", "/textbooks"),
         ("POST", "/lectures"),
         ("POST", "/instructor"),
         ("POST", "/instructor/avatar"),

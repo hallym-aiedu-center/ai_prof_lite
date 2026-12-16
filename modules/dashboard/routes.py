@@ -69,18 +69,6 @@ async def dashboard(request: Request):
             "connected": "moodle" in provider_map,
             "detail_key": "dashboard.provider.moodle_features",
         },
-        {
-            "key": "google",
-            "name": "Google",
-            "connected": "google" in provider_map,
-            "detail_key": "dashboard.provider.oauth",
-        },
-        {
-            "key": "github",
-            "name": "GitHub",
-            "connected": "github" in provider_map,
-            "detail_key": "dashboard.provider.developer",
-        },
     ]
 
     completed = sum(1 for item in lectures if item["status"] == "completed")

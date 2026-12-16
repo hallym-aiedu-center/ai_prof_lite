@@ -37,9 +37,7 @@ async def mark_published(
     update_publish_schedule_fn: AsyncFn,
 ) -> None:
     now_utc = (
-        datetime.now(timezone.utc)
-        .replace(tzinfo=None)
-        .strftime("%Y-%m-%d %H:%M:%S")
+        datetime.now(timezone.utc).replace(tzinfo=None).strftime("%Y-%m-%d %H:%M:%S")
     )
     await update_publish_schedule_fn(
         lecture_id,

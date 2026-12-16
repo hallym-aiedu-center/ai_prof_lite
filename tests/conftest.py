@@ -145,3 +145,27 @@ def plan():
             for i in range(3)
         ],
     }
+
+
+# --- Mentorix legacy standalone isolation (CI) ---
+_STUDIO_STANDALONE_SCRIPTS = {
+    "test_v10_multi_canvas_standalone.py",
+    "test_v13_patch_standalone.py",
+    "test_v13_resource_links.py",
+    "test_v17_ags_standalone.py",
+    "test_v17_migration_standalone.py",
+    "test_v17_module_grades_standalone.py",
+    "test_v18_reconcile.py",
+    "test_v19_module_isolation.py",
+    "test_v20_video_playlists.py",
+    "test_v21_seek_playlist.py",
+    "test_v22_playlist_tab_history.py",
+}
+
+
+def pytest_ignore_collect(collection_path, config):
+    # Old regression scripts mutate sys.modules and run DB checks at import.
+    # test_standalone_regressions.py executes every one in a fresh process.
+    if collection_path.name in _STUDIO_STANDALONE_SCRIPTS:
+        return True
+    return None

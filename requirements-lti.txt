@@ -1,0 +1,6 @@
+# Additional dependencies needed by the LTI modules (install alongside project dependencies)
+PyJWT[crypto]>=2.8,<3
+httpx>=0.25,<1
+# Existing project already imports aiosqlite.
+aiosqlite>=0.19,<1
+python-multipart>=0.0.9

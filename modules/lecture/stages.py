@@ -152,6 +152,7 @@ async def plan_stage(ctx):
         reference_context=reference_context,
         reference_files=source_files if reference_mode == "full" else None,
         reference_mode=reference_mode,
+        web_search_enabled=bool(ctx.lecture.get("web_search_enabled")),
         user_id=int(ctx.lecture["user_id"]),
         lecture_id=int(ctx.job.lecture_id),
     )
@@ -402,7 +403,6 @@ async def compose_stage(ctx):
         "target_duration": minimum_seconds,
         "files": [str(path)],
     }
-
 
 
 STAGES = (

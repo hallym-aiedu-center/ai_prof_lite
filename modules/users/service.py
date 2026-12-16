@@ -207,7 +207,9 @@ async def delete_account(user_id: int) -> None:
     quiesced = False
     try:
         user_row = await (
-            await db.execute("SELECT status FROM users WHERE id = ? LIMIT 1", (user_id,))
+            await db.execute(
+                "SELECT status FROM users WHERE id = ? LIMIT 1", (user_id,)
+            )
         ).fetchone()
         if user_row is None:
             raise ValueError("삭제할 계정을 찾을 수 없습니다.")

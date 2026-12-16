@@ -301,6 +301,11 @@ def _extract_pptx(
             text = getattr(shape, "text", "")
             if text and text.strip():
                 texts.append(text.strip())
+            if getattr(shape, "has_table", False):
+                for row in shape.table.rows:
+                    values = [cell.text.strip() for cell in row.cells]
+                    if any(values):
+                        texts.append(" | ".join(values))
         if texts:
             chunks.append(f"[slide {index}]\n" + "\n".join(texts))
     return "\n\n".join(chunks)

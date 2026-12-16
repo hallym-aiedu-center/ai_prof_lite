@@ -51,7 +51,24 @@ async def _count_response_input_tokens(client, *, model: str, **kwargs) -> int |
     return tokens if tokens > 0 else None
 
 
-def _response_usage_cost(model: str, usage: Any) -> tuple[float, dict]:
+def web_search_calls(response: Any) -> int:
+    """Bill searches, excluding reasoning-tool page-open/find actions."""
+    return sum(
+        1
+        for item in _field(response, "output", []) or []
+        if _field(item, "type", "") == "web_search_call"
+        and _field(_field(item, "action", {}), "type", "search") == "search"
+        and _field(item, "status", "completed") == "completed"
+    )
+
+
+def _web_search_rate() -> float:
+    return _positive_float_env("OPENAI_WEB_SEARCH_CALL_USD", 0.01)
+
+
+def _response_usage_cost(
+    model: str, usage: Any, response: Any = None
+) -> tuple[float, dict]:
     if usage is None:
         raise RuntimeError("OpenAI Responses 응답에 provider usage가 없습니다.")
     rate = _text_rate(model)
@@ -74,13 +91,24 @@ def _response_usage_cost(model: str, usage: Any) -> tuple[float, dict]:
         + cached * rate.cached_input_per_million
         + output_tokens * rate.output_per_million
     ) / 1_000_000
-    return cost, {
+    searches = web_search_calls(response)
+    search_cost = searches * _web_search_rate()
+    return cost + search_cost, {
         "input_tokens": input_tokens,
         "output_tokens": output_tokens,
         "cached_input_tokens": cached,
         "usage": _jsonable(usage),
-        "pricing": _pricing_snapshot("responses", model),
-        "metadata": {"billing_basis": "response_usage", "usage_source": "provider"},
+        "pricing": _pricing_snapshot(
+            "responses",
+            model,
+            {"web_search_per_call": _web_search_rate()} if searches else {},
+        ),
+        "metadata": {
+            "billing_basis": "response_usage",
+            "usage_source": "provider",
+            "web_search_calls": searches,
+            "web_search_cost_usd": search_cost,
+        },
     }
 
 
@@ -96,6 +124,13 @@ async def _response_reserve_cost(
         )
 
     floor = _positive_float_env("OPENAI_RESPONSE_RESERVE_MIN_USD", 0.005)
+    search_hold = 0.0
+    if any(
+        _field(tool, "type", "") == "web_search" for tool in kwargs.get("tools", [])
+    ):
+        search_hold = (
+            max(1, int(kwargs.get("max_tool_calls") or 1)) * _web_search_rate()
+        )
     input_tokens = await _count_response_input_tokens(client, **kwargs)
     if input_tokens is None:
         # No token estimate: hold a configurable dollar amount instead.
@@ -104,7 +139,7 @@ async def _response_reserve_cost(
             fallback += _positive_float_env(
                 "OPENAI_RESPONSE_RESERVE_FILE_BUFFER_USD", 0.10
             )
-        return max(floor, fallback)
+        return max(floor, fallback + search_hold)
 
     max_output_tokens = int(
         kwargs.get("max_output_tokens")
@@ -117,7 +152,7 @@ async def _response_reserve_cost(
     ) / 1_000_000
     if int(budget_input_bytes) > 0:
         hold += _positive_float_env("OPENAI_RESPONSE_RESERVE_FILE_BUFFER_USD", 0.10)
-    return max(floor, hold)
+    return max(floor, hold + search_hold)
 
 
 async def responses_create(
@@ -154,7 +189,9 @@ async def responses_create(
     except Exception as exc:  # noqa: BLE001 - provider boundary
         await _raise_after_provider_error(event, exc)
     try:
-        cost, values = _response_usage_cost(model, getattr(response, "usage", None))
+        cost, values = _response_usage_cost(
+            model, getattr(response, "usage", None), response
+        )
         await finalize_usage(
             event, request_id=_request_id(response), **values, cost_usd=cost
         )

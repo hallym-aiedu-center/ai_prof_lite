@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% from "docs/_macros.html" import icon with context %}
+{% block title %}{{ t('textbooks.list_title') }} · AI Professor Lite{% endblock %}
+{% block header_title %}{{ t("textbooks.title") }}{% endblock %}
+{% block header_subtitle %}{{ t("textbooks.subtitle") }}{% endblock %}
+{% block content %}
+{% if request.query_params.get('view') == 'create' %}
+{% include 'docs/_wizard.html' %}
+{% else %}
+{% include 'docs/_assets.html' %}
+<div class="tb-app" data-page="list">
+    <header class="tb-page-header">
+        <div><p class="tb-eyebrow">TEXTBOOK STUDIO</p><h1>{{ t('textbooks.list_title') }}</h1><p class="tb-muted">{{ t('textbooks.list_desc') }}</p></div>
+        <a class="tb-button tb-button--primary" href="/textbooks?view=create">{{ icon('add') }}{{ t('textbooks.create') }}</a>
+    </header>
+    <div id="tb-list-region" aria-busy="false">{% include 'docs/_list.html' %}</div>
+</div>
+{% endif %}
+{% endblock %}

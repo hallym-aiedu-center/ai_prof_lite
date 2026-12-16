@@ -9,58 +9,22 @@ from core.openai.client import validate_api_key as validate_openai_api_key
 from core.templates import templates
 from modules.auth.session import (
     current_user_id,
-    get_csrf_token,
     login_redirect,
     verify_csrf,
 )
 from modules.credentials.service import (
     get_credential,
-    list_user_credentials,
     revoke_user_credential,
     save_credential,
 )
 from modules.moodle.courses.service import get_site_info
-from modules.users.service import get_user
+from modules.credentials.providers import PROVIDERS
+from modules.users.settings_context import (
+    account_settings_context,
+    account_settings_url,
+)
 
 router = APIRouter(prefix="/settings")
-
-
-PROVIDERS = {
-    "openai": {
-        "title": "OpenAI",
-        "description": "Responses, Realtime, Image, Audio API",
-        "credential_type": "api_key",
-        "secret_label": "API Key",
-        "secret_placeholder": "sk-...",
-    },
-    "moodle": {
-        "title": "Moodle",
-        "description": "LMS REST Web Service",
-        "credential_type": "webservice_token",
-        "secret_label": "Web Service Token",
-        "secret_placeholder": "Moodle token",
-    },
-    "google": {
-        "title": "Google",
-        "description": "Google OAuth refresh token",
-        "credential_type": "oauth_refresh_token",
-        "secret_label": "Refresh Token",
-        "secret_placeholder": "OAuth refresh token",
-    },
-    "github": {
-        "title": "GitHub",
-        "description": "GitHub personal/access token",
-        "credential_type": "access_token",
-        "secret_label": "Access Token",
-        "secret_placeholder": "ghp_...",
-    },
-}
-
-
-def _visible_providers() -> dict:
-    if openai_key_mode() == "server":
-        return {key: value for key, value in PROVIDERS.items() if key != "openai"}
-    return PROVIDERS
 
 
 async def _credentials_context(
@@ -71,22 +35,14 @@ async def _credentials_context(
     error_message: str | None = None,
     draft_base_url: str = "",
 ) -> dict:
-    user = await get_user(user_id)
-    credentials = await list_user_credentials(user_id)
-    connected = {row["provider"]: row for row in credentials}
-    return {
-        "user": user,
-        "active_page": "credentials",
-        "csrf_token": get_csrf_token(request),
-        "providers": _visible_providers(),
-        "connected": connected,
-        "saved_provider": request.query_params.get("saved"),
-        "removed_provider": request.query_params.get("removed"),
-        "error_provider": error_provider,
-        "error_message": error_message,
-        "draft_base_url": draft_base_url,
-        "openai_key_mode": openai_key_mode(),
-    }
+    return await account_settings_context(
+        request,
+        user_id,
+        tab="connections",
+        error_provider=error_provider,
+        error_message=error_message,
+        draft_base_url=draft_base_url,
+    )
 
 
 @router.get("/credentials")
@@ -96,10 +52,13 @@ async def credentials_page(request: Request):
     if user_id is None:
         return login_redirect()
 
-    return templates.TemplateResponse(
-        request=request,
-        name="settings/credentials.html",
-        context=await _credentials_context(request, user_id),
+    return RedirectResponse(
+        url=account_settings_url(
+            "connections",
+            saved=request.query_params.get("saved"),
+            removed=request.query_params.get("removed"),
+        ),
+        status_code=303,
     )
 
 
@@ -120,7 +79,9 @@ async def save_provider(
 
     spec = PROVIDERS.get(provider)
     if spec is None:
-        return RedirectResponse(url="/settings/credentials", status_code=303)
+        return RedirectResponse(
+            url=account_settings_url("connections"), status_code=303
+        )
     if provider == "openai" and openai_key_mode() == "server":
         raise HTTPException(
             status_code=403,
@@ -139,7 +100,7 @@ async def save_provider(
     if not resolved_secret:
         return templates.TemplateResponse(
             request=request,
-            name="settings/credentials.html",
+            name="settings/profile.html",
             context=await _credentials_context(
                 request,
                 user_id,
@@ -162,7 +123,7 @@ async def save_provider(
         except ValueError as exc:
             return templates.TemplateResponse(
                 request=request,
-                name="settings/credentials.html",
+                name="settings/profile.html",
                 context=await _credentials_context(
                     request,
                     user_id,
@@ -200,7 +161,7 @@ async def save_provider(
                 message = "Moodle 서버에 연결할 수 없습니다. URL, TLS 인증서와 네트워크 상태를 확인하세요."
         return templates.TemplateResponse(
             request=request,
-            name="settings/credentials.html",
+            name="settings/profile.html",
             context=await _credentials_context(
                 request,
                 user_id,
@@ -220,7 +181,7 @@ async def save_provider(
     )
 
     return RedirectResponse(
-        url=f"/settings/credentials?saved={provider}",
+        url=account_settings_url("connections", saved=provider),
         status_code=303,
     )
 
@@ -250,6 +211,6 @@ async def remove_provider(
     )
 
     return RedirectResponse(
-        url=f"/settings/credentials?removed={provider}",
+        url=account_settings_url("connections", removed=provider),
         status_code=303,
     )

@@ -1,0 +1,77 @@
+{% from 'settings/_lti_platform.html' import platform_kind %}
+{% macro sync_status(item, sync) -%}
+{% if platform_kind(item) == 'canvas' %}
+<section class="lti-canvas-sync">
+    {% set sync_title = t('lti.sync_title') %}
+    {% set sync_help = t('lti.sync_config_help') %}
+    {% if not sync_title.startswith('lti.sync_') %}
+    <h4>{{ sync_title }}</h4>
+    {% endif %}
+    {% if not sync_help.startswith('lti.sync_') %}
+    <p>{{ sync_help }}</p>
+    {% endif %}
+    <details class="lti-canvas-sync-scopes">
+        <summary>Canvas OAuth Scopes</summary>
+        {% for scope in canvas_api_scopes %}
+        <code>{{ scope }}</code>
+        {% endfor %}
+    </details>
+    <span data-canvas-sync-status="{{ item.id }}" data-connected="{{ 'true' if sync.connected else 'false' }}" hidden></span>
+</section>
+{% endif %}
+{%- endmacro %}
+
+{% macro course_section(item, linked_courses) -%}
+<section class="lti-linked-courses" aria-labelledby="lti-courses-{{ item.id }}" data-canvas-courses="{{ item.id }}">
+    <h4 id="lti-courses-{{ item.id }}" class="text-sm font-semibold text-slate-900">{{ t('lti.linked_courses') }} ({{ linked_courses|length }})</h4>
+    <p class="mt-1 text-xs text-slate-500">{{ t('lti.linked_courses_help') }}</p>
+    <p class="mt-1 text-xs text-slate-500">{{ t('lti.linked_resources_help') }}</p>
+    {% if linked_courses %}
+    <ul class="lti-linked-course-list">
+        {% for course in linked_courses %}
+        <li class="lti-linked-course" data-lti-course-id="{{ course.id }}">
+            <span class="lti-linked-course-title">{{ course.title }}</span>
+            <span class="lti-linked-course-context">context.id: <code>{{ course.context_id }}</code></span>
+            <span class="lti-linked-course-deployment">Deployment ID: {{ course.deployment_id }}</span>
+            {% set resource_links = course.resource_links | default([]) %}
+            <details class="lti-linked-resources" open>
+                <summary>{{ t('lti.linked_resources') }} ({{ resource_links|length }})</summary>
+                {% if resource_links %}
+                <ul class="lti-resource-list">
+                    {% for link in resource_links %}
+                    {% set kind_label = t('lti.resource_quiz') if link.kind == 'quiz' else t('lti.resource_video') %}
+                    <li class="lti-resource" data-lti-resource-id="{{ link.resource_link_id }}">
+                        <div class="lti-resource-heading">
+                            <span class="lti-resource-kind">{{ kind_label }}</span>
+                            <span class="lti-resource-title">{{ link.title or (link.contents[0].title if link.contents else kind_label) }}</span>
+                        </div>
+                        <span class="lti-resource-identifier">resource_link.id: <code tabindex="0" title="{{ link.resource_link_id }}">{{ link.resource_link_id }}</code></span>
+                        {% if link.canvas_resource_id %}
+                        <span class="lti-resource-identifier">Canvas Course ID: <code>{{ link.canvas_course_id }}</code> · Resource ID: <code>{{ link.canvas_resource_id }}</code></span>
+                        {% if link.canvas_module_item_id %}<span class="lti-resource-identifier">Canvas Module Item ID: <code>{{ link.canvas_module_item_id }}</code></span>{% endif %}
+                        {% if link.canvas_assignment_id %}<span class="lti-resource-identifier">Canvas Assignment ID: <code>{{ link.canvas_assignment_id }}</code></span>{% endif %}
+                        {% endif %}
+                        {% if link.contents %}
+                        <span class="lti-resource-content-label">{{ t('lti.resource_contents') }} ({{ link.contents|length }})</span>
+                        <ul class="lti-resource-contents">
+                            {% for content in link.contents %}<li>{{ content.title }}</li>{% endfor %}
+                        </ul>
+                        {% else %}<span class="lti-resource-unbound">{{ t('lti.resource_unbound') }}</span>{% endif %}
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}<p class="lti-resource-empty">{{ t('lti.linked_resources_empty') }}</p>{% endif %}
+            </details>
+        </li>
+        {% endfor %}
+    </ul>
+    {% else %}<p class="lti-linked-course-empty">{{ t('lti.linked_courses_empty') }}</p>{% endif %}
+</section>
+{%- endmacro %}
+
+{% if sync_fragment | default(false) %}
+{% for item in integrations %}
+{{ sync_status(item, canvas_connections.get(item.id, {})) }}
+{{ course_section(item, integration_courses.get(item.id, [])) }}
+{% endfor %}
+{% endif %}

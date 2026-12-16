@@ -272,7 +272,9 @@ async def test_deploy_ambiguous_schedule_states(tmp_path, monkeypatch):
 
 
 @pytest.mark.asyncio
-async def test_deploy_video_running_state_blocks_duplicate_upload(tmp_path, monkeypatch):
+async def test_deploy_video_running_state_blocks_duplicate_upload(
+    tmp_path, monkeypatch
+):
     video = tmp_path / "final.mp4"
     video.write_bytes(b"video")
     lecture = _lecture(

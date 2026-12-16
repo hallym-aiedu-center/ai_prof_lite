@@ -145,7 +145,9 @@ async def test_register_rejects_oversize_credentials_before_hash(database, monke
         )
 
 
-async def test_authenticate_rejects_oversize_credentials_without_argon(database, monkeypatch):
+async def test_authenticate_rejects_oversize_credentials_without_argon(
+    database, monkeypatch
+):
     from modules.auth.constraints import EMAIL_MAX_LENGTH, PASSWORD_MAX_LENGTH
 
     class FailHasher:

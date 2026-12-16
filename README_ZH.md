@@ -58,17 +58,9 @@ AI Professor Lite 将生成的 PPT/幻灯片、TTS 音频（`narration.wav`）�
 
 AI 教师预览: [https://aiproflite.k-university.ai/](https://aiproflite.k-university.ai/)
 
-测试账号:
-- Email: `test@mentorix.kr`
-- Password: `Test00**`
-
 Moodle 集成插件: [链接准备中]
 
-生成视频预览（LMS）: https://ailms.k-university.ai/login/index.php
-
-测试账号:
-- Username: `testuser`
-- Password: `Test00**`
+生成视频预览: https://ailms.k-university.ai/login/index.php
 
 ---
 
@@ -136,12 +128,7 @@ docker run --rm --gpus all nvidia/cuda:12.1.1-base-ubuntu22.04 nvidia-smi
 Docker 安装以 `setup.sh` 或 `setup_en.sh` 为准。
 
 ```bash
-git clone https://github.com/hallym-aiedu-center/ai_prof_lite.git ai_prof_lite
-cd ai_prof_lite
-
-chmod +x setup.sh
-./setup.sh
-
+git clone https://github.com/hallym-aied/AI_Prof_lite.git ai_prof_lite
 cd ai_prof_lite
 
 chmod +x setup.sh

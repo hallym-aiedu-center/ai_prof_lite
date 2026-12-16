@@ -5,7 +5,9 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 from pptx import Presentation
-from pptx.util import Inches
+from pptx.util import Inches, Pt
+from pptx.dml.color import RGBColor
+from urllib.parse import urlsplit
 
 from modules.lecture.image_io import save_image_atomic
 
@@ -244,7 +246,10 @@ def render_local_slide(
 
 
 def build_pptx_from_images(
-    *, output_path: Path, slide_image_paths: Sequence[Path]
+    *,
+    output_path: Path,
+    slide_image_paths: Sequence[Path],
+    web_sources: list[dict] | None = None,
 ) -> Path:
     prs = Presentation()
     prs.slide_width = Inches(PPT_WIDTH_INCHES)
@@ -254,6 +259,40 @@ def build_pptx_from_images(
         slide.shapes.add_picture(
             str(image_path), 0, 0, width=prs.slide_width, height=prs.slide_height
         )
+    if web_sources and len(prs.slides):
+        # Keep slide counts and narration/video alignment unchanged. The last
+        # slide gets compact clickable references; its notes keep full URLs.
+        valid_sources = []
+        for source in web_sources:
+            url = str(source.get("url") or "")
+            try:
+                parsed = urlsplit(url)
+            except ValueError:
+                continue
+            if (
+                parsed.scheme in {"http", "https"}
+                and parsed.hostname
+                and not parsed.username
+            ):
+                valid_sources.append(source)
+        if valid_sources:
+            last = prs.slides[-1]
+            box = last.shapes.add_textbox(
+                Inches(0.55), Inches(7.08), Inches(7.4), Inches(0.3)
+            )
+            paragraph = box.text_frame.paragraphs[0]
+            paragraph.text = "웹 검색 출처  "
+            for index, source in enumerate(valid_sources[:8], 1):
+                run = paragraph.add_run()
+                run.text = f"[{index}]  "
+                run.hyperlink.address = source["url"]
+            for run in paragraph.runs:
+                run.font.size = Pt(11)
+                run.font.color.rgb = RGBColor(7, 94, 170)
+            last.notes_slide.notes_text_frame.text = "웹 검색 출처\n" + "\n".join(
+                f"[{index}] {source.get('title') or source['url']}\n{source['url']}"
+                for index, source in enumerate(valid_sources, 1)
+            )
     output_path.parent.mkdir(parents=True, exist_ok=True)
     prs.save(output_path)
     return output_path

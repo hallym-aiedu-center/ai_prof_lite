@@ -1,0 +1,5 @@
+{% if event.metadata.textbook_job_id %}
+<div class="mt-2 min-w-0"><span class="inline-flex rounded-full bg-indigo-50 px-2 py-1 text-xs font-semibold text-indigo-700">{{ t('settings.usage.textbook') }}</span><a href="/textbooks/{{ event.metadata.textbook_job_id }}" class="mt-1 block truncate text-sm font-medium text-indigo-700 hover:underline" title="{{ event.metadata.textbook_topic }}">{{ event.metadata.textbook_topic or event.metadata.textbook_job_id }}</a></div>
+{% endif %}
+{% if event.metadata.web_search_calls %}<div class="mt-2 inline-flex rounded-full bg-emerald-50 px-2 py-1 text-xs font-semibold text-emerald-700">{{ t('settings.usage.web_search_calls', count=event.metadata.web_search_calls) }} · ${{ '%.4f'|format(event.metadata.web_search_cost_usd or 0) }}</div>{% endif %}
+{% if event.status in ('reserved','ambiguous') %}<span class="mt-2 inline-flex rounded-full bg-amber-50 px-2 py-1 text-xs font-semibold text-amber-800">{{ t('settings.usage.pending') }}</span>{% endif %}

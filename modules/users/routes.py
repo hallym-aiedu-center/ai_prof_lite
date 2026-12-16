@@ -5,12 +5,10 @@ from fastapi.responses import RedirectResponse
 
 from core.config import openai_key_mode
 from core.lang import AUTO_LANGUAGE, SUPPORTED_LANGUAGES, resolve_language, translate
-from core.openai.usage import list_usage_events, usage_summary
 from core.templates import templates
 from modules.auth.service import verify_user_password
 from modules.auth.session import (
     current_user_id,
-    get_csrf_token,
     login_redirect,
     verify_csrf,
 )
@@ -19,6 +17,10 @@ from modules.users.service import (
     get_user,
     update_language,
     update_profile,
+)
+from modules.users.settings_context import (
+    account_settings_context,
+    account_settings_url,
 )
 
 router = APIRouter(prefix="/settings")
@@ -31,20 +33,11 @@ async def profile_page(request: Request):
     if user_id is None:
         return login_redirect()
 
-    user = await get_user(user_id)
-
     return templates.TemplateResponse(
         request=request,
         name="settings/profile.html",
-        context={
-            "user": user,
-            "active_page": "profile",
-            "csrf_token": get_csrf_token(request),
-            "saved": request.query_params.get("saved") == "1",
-            "openai_usage": await usage_summary(user_id),
-            "openai_server_mode": openai_key_mode() == "server",
-            "delete_failed": request.query_params.get("delete_failed") == "1",
-        },
+        context=await account_settings_context(request, user_id),
+        headers={"Cache-Control": "no-store"},
     )
 
 
@@ -138,17 +131,7 @@ async def openai_usage_page(request: Request):
     if user_id is None:
         return login_redirect()
 
-    return templates.TemplateResponse(
-        request=request,
-        name="settings/openai_usage.html",
-        context={
-            "user": await get_user(user_id),
-            "active_page": "openai_usage",
-            "csrf_token": get_csrf_token(request),
-            "openai_usage": await usage_summary(user_id),
-            "usage_events": await list_usage_events(user_id, limit=100),
-        },
-    )
+    return RedirectResponse(url=account_settings_url("usage"), status_code=303)
 
 
 @router.post("/account/delete")
@@ -168,12 +151,12 @@ async def delete_account_route(
     expected_confirmation = translate("settings.profile.delete_account", language)
     if confirmation.strip() != expected_confirmation:
         return RedirectResponse(
-            url="/settings/profile?delete_failed=1",
+            url=account_settings_url("withdrawal", delete_failed="1"),
             status_code=303,
         )
     if not await verify_user_password(user_id=user_id, password=password):
         return RedirectResponse(
-            url="/settings/profile?delete_failed=1",
+            url=account_settings_url("withdrawal", delete_failed="1"),
             status_code=303,
         )
 

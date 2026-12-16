@@ -11,7 +11,11 @@ from PIL import Image, ImageOps
 
 from core.openai.client import get_client
 from core.openai.usage import images_generate
-from modules.lecture.image_io import atomic_write_bytes, is_valid_image, save_image_atomic
+from modules.lecture.image_io import (
+    atomic_write_bytes,
+    is_valid_image,
+    save_image_atomic,
+)
 from modules.lecture.slide_rendering import (
     PPT_IMAGE_HEIGHT,
     PPT_IMAGE_WIDTH,
@@ -292,5 +296,10 @@ async def build_slide_assets(
         slide_png_paths.append(png_path)
 
     pptx_path = output_dir.parent / "lecture.pptx"
-    build_pptx_from_images(output_path=pptx_path, slide_image_paths=slide_png_paths)
+    source_options = (
+        {"web_sources": plan["web_sources"]} if plan.get("web_sources") else {}
+    )
+    build_pptx_from_images(
+        output_path=pptx_path, slide_image_paths=slide_png_paths, **source_options
+    )
     return pptx_path, slide_png_paths

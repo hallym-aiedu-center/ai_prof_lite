@@ -1,0 +1,238 @@
+/* Keep long Canvas URLs inside their columns without changing their values. */
+#lti-settings {
+    overflow-wrap: anywhere;
+}
+
+#lti-settings .mg-stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@media (max-width: 700px) {
+    #lti-settings .mg-stats {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    #lti-settings .mg-stat + .mg-stat {
+        border-left: 0;
+        border-top: 1px solid var(--mg-border);
+    }
+}
+
+#lti-settings .mg-connection-head > *,
+#lti-settings .mg-connection-body > *,
+#lti-settings .mg-editor .grid > *,
+#lti-settings .lti-guide-header > h2,
+#lti-settings .lti-guide-body,
+#lti-settings .lti-guide-body .grid > *,
+#lti-settings .lti-canvas-sync-form > * {
+    min-width: 0;
+}
+
+#lti-settings .mg-connection-details,
+#lti-settings .lti-canvas-sync-config,
+#lti-settings .lti-linked-resources {
+    min-width: 0;
+    max-width: 100%;
+}
+
+/* Auto-sized tracks must shrink even with long URLs or native select options. */
+#lti-settings .lti-canvas-sync-form,
+#lti-settings .lti-linked-course-list,
+#lti-settings .lti-linked-course,
+#lti-settings .lti-resource-list,
+#lti-settings .lti-resource,
+#lti-settings .lti-resource-contents,
+#lti-settings .lti-guide-body .grid {
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+    max-width: 100%;
+}
+
+#lti-settings input,
+#lti-settings select,
+#lti-settings textarea {
+    min-width: 0;
+    max-width: 100%;
+}
+
+#lti-settings code {
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+#lti-settings .lti-address-presets {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    padding: 16px;
+    border: 1px solid var(--mg-border);
+    border-radius: 10px;
+    background: #f8fbfd;
+}
+
+#lti-settings .lti-address-presets h3 {
+    margin: 0 0 4px;
+    color: var(--mg-ink);
+    font-size: 15px;
+    font-weight: 650;
+}
+
+#lti-settings .lti-address-presets p {
+    margin: 0;
+    color: var(--mg-muted);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+#lti-settings .lti-preset-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+#lti-settings .lti-preset-environment {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    min-width: 0;
+}
+
+#lti-settings .lti-preset-environment label {
+    font-weight: 600;
+}
+
+#lti-settings .lti-preset-environment select {
+    width: auto;
+    min-height: 40px;
+    padding: 8px 32px 8px 12px;
+    border: 1px solid var(--mg-border);
+    border-radius: 8px;
+    background-color: #fff;
+    font: inherit;
+}
+
+#lti-settings .lti-platform-label {
+    display: inline-block;
+    margin-right: 8px;
+    color: var(--mg-ink);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+#lti-settings .mg-connection-state.is-registered {
+    color: var(--mg-blue);
+    background: #eaf3fc;
+}
+
+#lti-settings .lti-lms-guide {
+    min-width: 0;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--mg-border);
+}
+
+#lti-settings .lti-lms-guide summary {
+    min-height: 36px;
+    color: var(--mg-ink);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+#lti-settings .lti-lms-guide :is(p, a, code) {
+    overflow-wrap: anywhere;
+}
+
+#lti-settings .lti-lms-guide a {
+    display: inline-block;
+    margin-top: 8px;
+    color: var(--mg-blue);
+}
+
+#lti-settings .lti-lms-guide :is(summary, a):focus-visible {
+    outline: 3px solid #3aa7c399;
+    outline-offset: 3px;
+}
+
+#lti-settings .lti-preset-option {
+    min-height: 40px;
+    max-width: 100%;
+    padding: 8px 12px;
+    border: 1px solid var(--mg-border);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--mg-ink);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+#lti-settings .lti-preset-option:hover {
+    border-color: var(--mg-blue);
+    background: #eef6fc;
+}
+
+#lti-settings .lti-preset-option[aria-pressed="true"] {
+    border-color: var(--mg-blue);
+    background: #eaf3fc;
+    color: var(--mg-blue);
+    box-shadow: inset 0 0 0 1px var(--mg-blue);
+}
+
+#lti-settings .lti-preset-address-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 12px;
+}
+
+#lti-settings .lti-preset-address-row > div {
+    min-width: 0;
+}
+
+#lti-settings .lti-preset-address-row label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+#lti-settings .lti-preset-address-row input {
+    width: 100%;
+    min-height: 44px;
+    padding: 9px 12px;
+    border: 1px solid var(--mg-border);
+    border-radius: 8px;
+    background: #fff;
+    font: inherit;
+    font-size: 14px;
+}
+
+#lti-settings .lti-preset-address-row input[aria-invalid="true"] {
+    border-color: #b83149;
+}
+
+#lti-settings p.lti-preset-error {
+    color: #b83149;
+}
+
+#lti-settings .lti-preset-feedback {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+}
+
+#lti-settings .lti-preset-feedback:has(p:empty):has(button[hidden]) {
+    display: none;
+}
+
+#lti-settings .lti-preset-feedback p {
+    flex: 1 1 200px;
+    color: #087b59;
+}
+
+@media (max-width: 640px) {
+    #lti-settings .lti-preset-address-row {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

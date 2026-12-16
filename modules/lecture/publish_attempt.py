@@ -50,6 +50,7 @@ async def _run_claimed_publish(
     settle_source_failed_publish_schedule_fn=settle_source_failed_publish_schedule,
 ) -> None:
     attempts = 0
+
     async def update_lecture_projection(lecture_id_value: int, **values) -> None:
         await update_lecture_fn(
             lecture_id_value,

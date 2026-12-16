@@ -99,9 +99,19 @@ async def test_user_budget_blocks_concurrent_reserved_spend(database):
     assert summary["remaining"] == pytest.approx(0.10)
 
 
+@pytest.mark.parametrize(
+    ("model", "input_rate", "cached_rate", "output_rate"),
+    [
+        ("gpt-5.1", 1.25, 0.125, 10.0),
+        ("gpt-5.6", 4.0, 0.40, 20.0),
+        ("gpt-5.6-sol", 4.0, 0.40, 20.0),
+        ("gpt-5.6-sol-2026-10-13", 4.0, 0.40, 20.0),
+    ],
+)
 async def test_response_cost_uses_selected_model_and_actual_usage(
-    database, monkeypatch
+    database, monkeypatch, model, input_rate, cached_rate, output_rate
 ):
+    monkeypatch.delenv("OPENAI_PRICING_JSON", raising=False)
     await _set_budget(1, 2.00)
     monkeypatch.setenv("OPENAI_RESPONSE_RESERVE_MIN_USD", "0.000001")
     response = SimpleNamespace(
@@ -123,13 +133,14 @@ async def test_response_cost_uses_selected_model_and_actual_usage(
             self.input_tokens = InputTokens()
 
         async def create(self, **kwargs):
+            assert kwargs["model"] == model
             return response
 
     client = SimpleNamespace(responses=Responses())
     await responses_create(
         client,
         user_id=1,
-        model="gpt-5.1",
+        model=model,
         input="x",
         max_output_tokens=500,
         usage_context={
@@ -141,11 +152,11 @@ async def test_response_cost_uses_selected_model_and_actual_usage(
     )
 
     summary = await usage_summary(1)
-    expected = ((800 * 1.25) + (200 * 0.125) + (500 * 10.0)) / 1_000_000
+    expected = (800 * input_rate + 200 * cached_rate + 500 * output_rate) / 1_000_000
     assert summary["spent"] == pytest.approx(expected)
     assert summary["reserved"] == 0
     rows = await _events(1)
-    assert rows[-1]["model"] == "gpt-5.1"
+    assert rows[-1]["model"] == model
     assert rows[-1]["input_tokens"] == 1000
     assert rows[-1]["cached_input_tokens"] == 200
     assert rows[-1]["output_tokens"] == 500
@@ -153,6 +164,50 @@ async def test_response_cost_uses_selected_model_and_actual_usage(
     assert rows[-1]["stage"] == "tests"
     assert rows[-1]["item_key"] == "response_case"
     assert rows[-1]["request_id"] == "req_resp_123"
+
+
+@pytest.mark.parametrize("override_model", ["gpt-5.6", "gpt-5.6-sol"])
+def test_gpt_56_price_override_takes_precedence(monkeypatch, override_model):
+    from core.openai.usage_responses import _response_usage_cost
+
+    monkeypatch.setenv(
+        "OPENAI_PRICING_JSON",
+        json.dumps(
+            {
+                "text": {
+                    override_model: {
+                        "input": 5.0,
+                        "cached_input": 0.5,
+                        "output": 30.0,
+                    }
+                }
+            }
+        ),
+    )
+    cost, values = _response_usage_cost(
+        "gpt-5.6",
+        {
+            "input_tokens": 1000,
+            "output_tokens": 500,
+            "input_tokens_details": {"cached_tokens": 200},
+        },
+    )
+    assert cost == pytest.approx((800 * 5 + 200 * 0.5 + 500 * 30) / 1_000_000)
+    assert values["pricing"]["rates"]["input_per_million"] == 5.0
+
+
+def test_unknown_gpt_56_variant_does_not_inherit_sol_price(monkeypatch):
+    from core.openai.usage_responses import _response_usage_cost
+
+    monkeypatch.delenv("OPENAI_PRICING_JSON", raising=False)
+    with pytest.raises(RuntimeError, match="OPENAI_PRICING_JSON"):
+        _response_usage_cost(
+            "gpt-5.6-custom",
+            {
+                "input_tokens": 1000,
+                "output_tokens": 500,
+            },
+        )
 
 
 async def test_embedding_usage_is_added_to_same_account_ledger(database):
@@ -404,9 +459,16 @@ def test_paid_openai_calls_are_centralized_in_usage_layer():
     offenders = []
     for package in (root / "modules",):
         for path in package.rglob("*.py"):
+            relative = str(path.relative_to(root))
+            # Standalone textbook CLI with separately supplied API credentials.
+            if relative in {
+                "modules/docs/main.py",
+                "modules/docs/image_assets.py",
+            }:
+                continue
             text = path.read_text(encoding="utf-8")
             if any(pattern in text for pattern in direct_patterns):
-                offenders.append(str(path.relative_to(root)))
+                offenders.append(relative)
     assert offenders == []
 
 
