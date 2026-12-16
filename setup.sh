@@ -248,6 +248,18 @@ fi
 # Save installer-only host port for convenient re-runs. The application itself ignores this key.
 set_env AI_PROF_EXTERNAL_PORT "$EXTERNAL_PORT" "$ENV_FILE"
 
+# Optional LTI public URL.
+CURRENT_LTI_URL="$(get_env LTI_PUBLIC_BASE_URL "$ENV_FILE")"
+LTI_PUBLIC_BASE_URL="${LTI_PUBLIC_BASE_URL:-$CURRENT_LTI_URL}"
+LTI_PUBLIC_BASE_URL="$(prompt_value 'LTI 공개 HTTPS 주소 (미사용 시 Enter)' "$LTI_PUBLIC_BASE_URL")"
+LTI_PUBLIC_BASE_URL="${LTI_PUBLIC_BASE_URL%/}"
+
+if [[ -n "$LTI_PUBLIC_BASE_URL" ]]; then
+  [[ "$LTI_PUBLIC_BASE_URL" =~ ^https://[a-zA-Z0-9.-]+(:[0-9]+)?$ ]] || die "LTI 공개 주소는 HTTPS 도메인이어야 합니다."
+fi
+
+set_env LTI_PUBLIC_BASE_URL "$LTI_PUBLIC_BASE_URL" "$ENV_FILE"
+
 # OpenAI key policy.
 CURRENT_OPENAI_MODE="$(get_env OPENAI_KEY_MODE "$ENV_FILE")"
 if [[ -z "$SETUP_OPENAI_KEY_MODE" ]]; then

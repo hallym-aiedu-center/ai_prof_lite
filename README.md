@@ -238,3 +238,14 @@ AI Professor Lite는 **학생들이 주도하여 개발한 오픈소스 프로�
 ## 라이선스
 
 Apache License 2.0. 라이선스 전문은 [`LICENSE`](./LICENSE)에 있습니다.
+
+## Canvas LMS / LTI 공개 주소 설정
+
+Canvas LMS와 연동할 경우 `.env`에 실제 서비스의
+공개 HTTPS 주소를 설정하세요.
+
+    LTI_PUBLIC_BASE_URL=https://aiproflite.example.com
+
+`setup.sh` 실행 시 해당 주소를 입력할 수 있습니다.
+기존 Docker 컨테이너에 변경된 환경변수를 적용하려면
+컨테이너를 재생성해야 합니다.
