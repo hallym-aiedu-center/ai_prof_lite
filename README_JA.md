@@ -13,15 +13,18 @@ FastAPIベースのWeb UIとSQLiteジョブキューを使用し、メディア�
 ダッシュボードでは、接続状態、生成中の講義、Dittoエンジンの状態、最近のジョブを一目で確認できます。
 
 <p align="center">
-  <img src="docs/images/dashboard.png" alt="AI Professor Lite ダッシュボード" width="100%">
+  <img width="1898" height="946" alt="image" src="https://github.com/user-attachments/assets/94da26e6-e08a-4672-a18b-13e9c7585137" />
+
 </p>
 
 講義詳細画面では現在の生成stageと進捗を確認でき、完了後はPPTX、最終講義MP4、narration WAV、Quiz JSONなどの成果物をダウンロードできます。デスクトップとモバイルUIの両方に対応しています。
 
 <table>
   <tr>
-    <td width="72%"><img src="docs/images/lecture-progress-desktop.png" alt="講義生成進捗画面 - デスクトップ"></td>
-    <td width="28%"><img src="docs/images/lecture-progress-mobile.png" alt="講義生成進捗画面 - モバイル"></td>
+    <td width="72%"><img width="1889" height="946" alt="image" src="https://github.com/user-attachments/assets/b0729e8a-54f9-4992-b3d3-56d5b28a0f1e" />
+</td>
+    <td width="28%"><img width="879" height="941" alt="image" src="https://github.com/user-attachments/assets/61e57f19-8e97-4615-8726-2001cc725346" />
+</td>
   </tr>
   <tr>
     <td align="center"><sub>デスクトップ講義詳細 / 生成進捗</sub></td>
