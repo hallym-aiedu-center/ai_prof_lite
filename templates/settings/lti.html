@@ -50,6 +50,12 @@
     <div role="alert" class="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">{{ error }}</div>
     {% endif %}
 
+    {% if outgoing.oidc_login_url == '/lti/login' %}
+    <div role="alert" class="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
+        LTI_PUBLIC_BASE_URL is not configured. Set the public HTTPS URL in .env and recreate the container before configuring LTI.
+    </div>
+    {% endif %}
+
     <dialog id="lti-guide-drawer" class="lti-guide-drawer" aria-labelledby="lti-guide-title">
         <div class="lti-guide-header">
             <h2 id="lti-guide-title" class="text-lg font-semibold text-slate-900">{{ t('lti.guide_tab') }}</h2>

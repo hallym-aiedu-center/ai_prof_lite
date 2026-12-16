@@ -236,3 +236,13 @@ This research was supported by the ANCHOR program(Glocal University30) through t
 ## License
 
 Apache License 2.0. See [`LICENSE`](./LICENSE) for the full license text.
+
+## Canvas LMS / LTI public URL
+
+For Canvas LMS integration, configure the public HTTPS URL
+of your deployment in `.env`.
+
+    LTI_PUBLIC_BASE_URL=https://aiproflite.example.com
+
+The installer supports configuring this URL.
+Recreate existing Docker containers to apply environment changes.

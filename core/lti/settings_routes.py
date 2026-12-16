@@ -34,7 +34,7 @@ router = APIRouter(prefix="/settings/lti", tags=["Canvas LTI Settings"])
 
 def _defaults() -> dict:
     public_base = os.environ.get(
-        "LTI_PUBLIC_BASE_URL", "https://aiproflite.mentorix.kr"
+        "LTI_PUBLIC_BASE_URL", ""
     ).rstrip("/")
     return {
         "display_name": "",
@@ -72,7 +72,7 @@ async def _show(
     from core.lti.jwks import public_jwk
 
     public_base = os.environ.get(
-        "LTI_PUBLIC_BASE_URL", "https://aiproflite.mentorix.kr"
+        "LTI_PUBLIC_BASE_URL", ""
     ).rstrip("/")
     outgoing = {
         "oidc_login_url": public_base + "/lti/login",
@@ -186,8 +186,10 @@ async def authorize_canvas_api(
     verify_csrf(request, csrf_token)
     nonce = request.session.setdefault("canvas_oauth_nonce", secrets.token_urlsafe(32))
     public_base = os.environ.get(
-        "LTI_PUBLIC_BASE_URL", "https://aiproflite.mentorix.kr"
+        "LTI_PUBLIC_BASE_URL", ""
     ).rstrip("/")
+    if not public_base:
+        raise HTTPException(400, "LTI_PUBLIC_BASE_URL is not configured")
     target = await canvas_api.begin_authorization(
         user_id, integration_id, nonce, public_base + "/settings/lti/canvas/callback"
     )
