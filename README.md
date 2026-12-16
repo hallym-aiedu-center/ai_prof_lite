@@ -14,15 +14,19 @@ FastAPI 기반 웹 UI와 SQLite 작업 큐를 사용하며, 미디어 생성 작
 대시보드에서 연결 상태, 생성 중인 강의, Ditto 엔진 상태와 최근 작업을 한눈에 확인할 수 있습니다.
 
 <p align="center">
-  <img src="docs/images/dashboard.png" alt="AI Professor Lite 대시보드" width="100%">
+ <img width="1894" height="945" alt="image" src="https://github.com/user-attachments/assets/47fe0dbe-5526-4d24-ac9a-af1e3b1155d0" />
+
+
 </p>
 
 강의 상세 화면에서는 현재 생성 stage와 진행률을 확인하고, 완료 후 PPTX, 최종 강의 MP4, narration WAV, Quiz JSON 등의 산출물을 내려받을 수 있습니다. 데스크톱과 모바일 UI를 모두 지원합니다.
 
 <table>
   <tr>
-    <td width="72%"><img src="docs/images/lecture-progress-desktop.png" alt="강의 생성 진행 화면 - 데스크톱"></td>
-    <td width="28%"><img src="docs/images/lecture-progress-mobile.png" alt="강의 생성 진행 화면 - 모바일"></td>
+    <td width="72%"><img width="2529" height="946" alt="image" src="https://github.com/user-attachments/assets/ce3c63b0-394d-427e-b477-5b2909b8ae5d" />
+</td>
+    <td width="28%"><img width="879" height="939" alt="image" src="https://github.com/user-attachments/assets/ccf3c894-5f9e-4b67-9bd3-99be5d1c2da8" />
+</td>
   </tr>
   <tr>
     <td align="center"><sub>데스크톱 강의 상세 / 생성 진행률</sub></td>
