@@ -716,4 +716,36 @@
     <string name="lti.guide_blackboard_login">To distinguish Blackboard applications, append ?client_id=Application_ID to the Login Initiation URL.</string>
     <string name="lti.guide_canvas_advanced">Canvas content links and permissions</string>
     <string name="lti.guide_official">Official setup documentation</string>
+    <string name="lectures.status.queued">Queued</string>
+    <string name="lectures.status.running">Generating</string>
+    <string name="lectures.status.completed">Completed</string>
+    <string name="lectures.status.failed">Failed</string>
+    <string name="lectures.status.cancelled">Cancelled</string>
+    <string name="lectures.status.awaiting_review">Awaiting review</string>
+    <string name="lectures.status.unknown">Unknown</string>
+    <string name="lectures.progress.plan">Generating the lecture plan and quiz</string>
+    <string name="lectures.progress.images">Generating slide visuals</string>
+    <string name="lectures.progress.slides">Generating PowerPoint and slides</string>
+    <string name="lectures.progress.narration">Generating narration audio</string>
+    <string name="lectures.progress.timeline">Creating the slide video</string>
+    <string name="lectures.progress.avatar">Generating the Ditto TalkingHead avatar</string>
+    <string name="lectures.progress.compose">Composing the final lecture video</string>
+    <string name="lectures.progress.deploy">Publishing to Moodle</string>
+    <string name="lectures.progress.review">Waiting for PPT review · Approve to resume video generation.</string>
+    <string name="lectures.progress.completed">Lecture generation is complete.</string>
+    <string name="lectures.progress.failed">The job was interrupted.</string>
+    <string name="lectures.progress.queued">Waiting in the queue</string>
+    <string name="lectures.progress.resume">Waiting to resume from the saved stage</string>
+    <string name="lectures.progress.retry">Waiting to retry</string>
+    <string name="lectures.progress.retry_exhausted">Maximum retry attempts exceeded.</string>
+    <string name="lectures.progress.cancelled">The queued job was cancelled.</string>
+    <string name="lectures.progress.expand">Expanding narration to reach the target duration</string>
+    <string name="lectures.artifact.pending_title">Still being generated</string>
+    <string name="lectures.artifact.pending_message">Please download again once the file is ready.</string>
+    <string name="lectures.artifact.unavailable_title">Download unavailable</string>
+    <string name="lectures.artifact.unavailable_message">The file is not available. Check the lecture status.</string>
+    <string name="lectures.artifact.error_title">Could not check status</string>
+    <string name="lectures.artifact.error_message">Check your connection or sign-in status and try again.</string>
+    <string name="lectures.artifact.confirm">OK</string>
+    <string name="lectures.progress.expand_detail">Expanding narration ({actual}/{target} min, attempt {attempt}/{maximum})</string>
 </language>

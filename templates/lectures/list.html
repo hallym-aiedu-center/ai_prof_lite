@@ -42,7 +42,7 @@
                 </div>
                 <div>
                     <div class="mb-1 flex justify-between text-xs text-slate-400">
-                        <span>{{ lecture.status_message or lecture.status }}</span>
+                        <span>{{ lecture_progress_text(lecture.status, lecture.status_message|default(none)) }}</span>
                         <span>{{ lecture.progress }}%</span>
                     </div>
                     <progress

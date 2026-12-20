@@ -259,6 +259,9 @@ USER app:app
 
 EXPOSE 8002
 
+HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
+    CMD ["/opt/conda/envs/runtime/bin/python", "-m", "scripts.healthcheck"]
+
 ENTRYPOINT ["/usr/bin/tini", "--"]
 
 CMD ["/opt/conda/envs/runtime/bin/python", "app.py"]

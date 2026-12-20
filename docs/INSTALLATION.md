@@ -382,6 +382,29 @@ Docker 설치 스크립트는 영구 데이터 저장 경로를 사용자에게 
 
 ---
 
+### 실행 중인 SQLite 백업
+
+프로젝트 디렉터리 또는 Docker 컨테이너 내부에서 다음 명령을 실행합니다.
+
+```bash
+python -m scripts.backup
+```
+
+SQLite Backup API로 커밋된 WAL 데이터를 포함한 일관된 스냅샷을 생성하고
+무결성 검사를 통과한 파일만 DB와 같은 디렉터리의 `backups/`에 저장합니다.
+DB 백업 파일은 사용자 및 credential 정보를 포함하므로 접근 권한을 제한하고,
+별도 안전한 저장소에 보관하세요. 강의 영상·교재·업로드 파일과 `.env`의
+암호화 키도 별도로 백업해야 합니다. 복원 전 앱과 worker를 정상 종료하고
+현재 DB와 WAL/SHM 파일을 별도로 보존하세요.
+
+### 서비스 상태 확인
+
+- `GET /health/live`: 웹 프로세스 응답 여부
+- `GET /health/ready`: embedded worker 실행 상태 및 DB 읽기 가능 여부 (준비되지 않으면 503)
+
+Docker 이미지는 `/health/ready`를 주기적으로 확인합니다.
+실제 GPU 추론이나 외부 API 상태를 보증하는 것은 아닙니다.
+
 ## 보안
 
 - 비밀번호: Argon2
@@ -411,6 +434,35 @@ Reverse proxy 뒤에서 운영할 경우 `FORWARDED_ALLOW_IPS`를 실제 proxy I
 ---
 
 ## 문제 해결
+
+### GPU 인식 실패
+
+호스트에서 `nvidia-smi`를 실행하고, Docker에서는 다음 명령으로 GPU가 노출되는지 확인하세요.
+
+```bash
+docker run --rm --gpus all nvidia/cuda:12.1.1-base-ubuntu22.04 nvidia-smi
+```
+
+NVIDIA 드라이버·Container Toolkit·CUDA 호환성과 `JOB_GPU_IDS`를 확인하세요.
+
+### OpenAI 오류
+
+`API / 연결 설정`에서 BYOK 키가 등록됐는지 확인하세요.
+서버 공용 키 방식은 `OPENAI_KEY_MODE=server`와 `SERVER_OPENAI_API_KEY`를 확인합니다.
+401은 키/권한, 429는 할당량 또는 속도 제한을 우선 확인하고 키 자체는 로그에 남기지 마세요.
+
+### FFmpeg 누락 또는 포트 충돌
+
+```bash
+ffmpeg -version
+ffprobe -version
+ss -ltnp
+docker ps
+```
+
+FFmpeg/FFprobe가 없으면 설치하고 PATH를 확인하세요.
+포트가 사용 중이면 다른 서비스와 충돌하지 않도록 Docker 호스트 포트 또는 수동 실행 시 `APP_PORT`를 변경하세요.
+
 
 ### `Another lecture worker supervisor is already running`
 

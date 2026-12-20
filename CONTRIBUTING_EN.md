@@ -36,6 +36,8 @@ After modifying code, run at least the following three checks.
 
 ```bash
 ruff check .
+ruff format --check app.py  # replace with changed Python files
+python -m scripts.check_translations
 python scripts/preflight.py
 python -m pytest
 ```

@@ -19,6 +19,7 @@ load_dotenv(BASE_DIR / ".env")
 from core.body_limit import BodyLimitMiddleware
 from core.config import positive_int, session_secret
 from core.database.migrations import init_database
+from core.health import router as health_router
 from core.security_headers import SecurityHeadersMiddleware
 from core.lti.routes import router as canvas_lti_router
 from core.lti.settings_routes import router as canvas_lti_settings_router
@@ -202,6 +203,7 @@ if trusted_hosts:
 app.mount("/static", StaticFiles(directory=str(BASE_DIR / "static")), name="static")
 
 app.include_router(auth_router)
+app.include_router(health_router)
 app.add_middleware(
     BodyLimitMiddleware,
     max_bytes=(

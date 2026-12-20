@@ -6,9 +6,9 @@
 {% block content %}
 {% from 'docs/_macros.html' import icon %}
 <link rel="stylesheet" href="/static/management.css?v=20261014-1">
-<link rel="stylesheet" href="/static/lecture-detail.css?v=20261014-2">
+<link rel="stylesheet" href="/static/lecture-detail.css?v=20261220-1">
 {% set initial_tab = 'slides' if lecture.status == 'awaiting_review' and lecture.plan_json else 'artifacts' %}
-<div id="lecture-detail" class="lecture-detail mg-app mx-auto w-full max-w-6xl min-w-0 space-y-6" data-initial-tab="{{ initial_tab }}">
+<div id="lecture-detail" class="lecture-detail mg-app mx-auto w-full max-w-6xl min-w-0 space-y-6" data-initial-tab="{{ initial_tab }}" data-status-url="/lectures/{{ lecture.id }}/status">
     <header class="mg-header lecture-detail-header">
         <div>
             <span class="lecture-detail-id">{{ t('common.lecture') }} #{{ lecture.id }}</span>
@@ -23,11 +23,11 @@
     <section class="mg-panel" aria-labelledby="lecture-progress-title">
         <div class="lecture-section-header">
             <h2 id="lecture-progress-title">{{ t('common.lecture_progress') }}</h2>
-            <span id="statusBadge" class="lecture-status" data-status="{{ lecture.status }}">{{ lecture.status }}</span>
+            <span id="statusBadge" class="lecture-status" data-status="{{ lecture.status }}">{{ lecture_status_text(lecture.status) }}</span>
         </div>
         <div class="lecture-progress-body">
             <div class="lecture-detail-progress">
-                <span id="statusMessage" role="status">{{ lecture.status_message or lecture.status }}</span>
+                <span id="statusMessage" role="status">{{ lecture_progress_text(lecture.status, lecture.status_message|default(none)) }}</span>
                 <span id="progressText">{{ lecture.progress }}%</span>
             </div>
             <progress
@@ -112,23 +112,37 @@
         </div>
         <div class="lecture-artifacts">
             <a href="/lectures/{{ lecture.id }}/download/pptx"
-               class="lecture-artifact">
+               class="lecture-artifact" data-artifact-kind="pptx">
                 {{ icon('download') }}<span><strong>PPTX</strong><small>lecture.pptx</small></span>
             </a>
             <a href="/lectures/{{ lecture.id }}/download/video"
-               class="lecture-artifact">
+               class="lecture-artifact" data-artifact-kind="video">
                 {{ icon('download') }}<span><strong>{{ t("lectures.detail.final_mp4") }}</strong><small>final_lecture.mp4</small></span>
             </a>
             <a href="/lectures/{{ lecture.id }}/download/audio"
-               class="lecture-artifact">
+               class="lecture-artifact" data-artifact-kind="audio">
                 {{ icon('download') }}<span><strong>{{ t("lectures.detail.narration_wav") }}</strong><small>narration.wav</small></span>
             </a>
             <a href="/lectures/{{ lecture.id }}/quiz.json"
-               class="lecture-artifact">
+               class="lecture-artifact" data-artifact-kind="quiz">
                 {{ icon('download') }}<span><strong>{{ t("lectures.detail.quiz_json") }}</strong><small>{{ t("lectures.detail.quiz") }}</small></span>
             </a>
         </div>
     </section>
+
+    <dialog id="artifact-alert" class="lecture-artifact-alert" aria-labelledby="artifact-alert-title"
+            aria-describedby="artifact-alert-message"
+            data-pending-title="{{ t('lectures.artifact.pending_title') }}"
+            data-pending-message="{{ t('lectures.artifact.pending_message') }}"
+            data-unavailable-title="{{ t('lectures.artifact.unavailable_title') }}"
+            data-unavailable-message="{{ t('lectures.artifact.unavailable_message') }}"
+            data-error-title="{{ t('lectures.artifact.error_title') }}"
+            data-error-message="{{ t('lectures.artifact.error_message') }}">
+        <span class="lecture-alert-icon" aria-hidden="true">!</span>
+        <h2 id="artifact-alert-title"></h2>
+        <p id="artifact-alert-message"></p>
+        <form method="dialog"><button type="submit" class="mg-button mg-button-primary" autofocus>{{ t('lectures.artifact.confirm') }}</button></form>
+    </dialog>
 
     {% include 'lectures/_web_sources.html' %}
 
@@ -143,7 +157,7 @@
                     <p>{{ t("lectures.detail.review_desc") }}</p>
                 </div>
                 <div class="lecture-detail-actions">
-                    <a href="/lectures/{{ lecture.id }}/download/pptx" class="mg-button">{{ icon('document') }}{{ t("lectures.detail.view_pptx") }}</a>
+                    <a href="/lectures/{{ lecture.id }}/download/pptx" class="mg-button" data-artifact-kind="pptx">{{ icon('document') }}{{ t("lectures.detail.view_pptx") }}</a>
                     <form method="post" action="/lectures/{{ lecture.id }}/review/approve">
                         <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                         <button class="mg-button mg-button-primary">{{ t("lectures.detail.approve_video") }}</button>
@@ -222,6 +236,7 @@
 </div>
 
 <script src="/static/lecture-detail-tabs.js?v=20261014-1" defer></script>
+<script src="/static/lecture-artifacts.js?v=20261220-1" defer></script>
 {% if lecture.status in ['queued', 'running'] %}
 <script nonce="{{ request.state.csp_nonce }}">
 const lectureId = {{ lecture.id }};
@@ -233,8 +248,8 @@ const timer = setInterval(async () => {
 
         document.getElementById('progressBar').value = Math.max(0, Math.min(100, Number(data.progress || 0)));
         document.getElementById('progressText').textContent = `${data.progress}%`;
-        document.getElementById('statusMessage').textContent = data.status_message || data.status;
-        document.getElementById('statusBadge').textContent = data.status;
+        document.getElementById('statusMessage').textContent = data.localized_status_message || data.status_label || data.status;
+        document.getElementById('statusBadge').textContent = data.status_label || data.status;
         document.getElementById('statusBadge').dataset.status = data.status;
 
         if (data.error_message) {

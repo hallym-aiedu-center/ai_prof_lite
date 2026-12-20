@@ -30,6 +30,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
 
       - name: Set up Python 3.10
         uses: actions/setup-python@v7
@@ -56,20 +58,21 @@ jobs:
           version: "0.15.22"
           args: "check ."
 
-      - name: Validate translation XML
+      # Enforce formatting on contributions without reformatting unrelated
+      # legacy files (including the bundled upstream code and Studio).
+      - name: Ruff Format (changed Python files)
+        if: github.event_name != 'workflow_dispatch'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
-          python - <<'PY'
-          import xml.etree.ElementTree as ET
-          from pathlib import Path
+          if ! git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null; then
+            BASE_SHA="$(git rev-parse HEAD^)"
+          fi
+          git diff --name-only --diff-filter=ACMR -z "$BASE_SHA" HEAD -- '*.py' '*.pyi' \
+            | xargs -0 -r python -m ruff format --check --force-exclude --
 
-          paths = sorted(Path("core/lang/xml").glob("*.xml"))
-          if not paths:
-              raise SystemExit("No translation XML files found")
-
-          for path in paths:
-              ET.parse(path)
-              print("OK:", path)
-          PY
+      - name: Validate translation XML
+        run: python -m scripts.check_translations
 
       - name: Byte-compile application
         run: |

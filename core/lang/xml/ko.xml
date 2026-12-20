@@ -716,4 +716,36 @@
     <string name="lti.guide_blackboard_login">여러 Blackboard 애플리케이션을 구분하려면 Login Initiation URL 뒤에 ?client_id=Application_ID를 추가하세요.</string>
     <string name="lti.guide_canvas_advanced">Canvas 콘텐츠 연결 및 권한 설정</string>
     <string name="lti.guide_official">공식 설정 문서</string>
+    <string name="lectures.status.queued">대기 중</string>
+    <string name="lectures.status.running">생성 중</string>
+    <string name="lectures.status.completed">완료</string>
+    <string name="lectures.status.failed">실패</string>
+    <string name="lectures.status.cancelled">취소됨</string>
+    <string name="lectures.status.awaiting_review">검토 대기</string>
+    <string name="lectures.status.unknown">알 수 없음</string>
+    <string name="lectures.progress.plan">강의 구성과 퀴즈 생성 중</string>
+    <string name="lectures.progress.images">슬라이드 시각자료 생성 중</string>
+    <string name="lectures.progress.slides">PPT와 슬라이드 생성 중</string>
+    <string name="lectures.progress.narration">설명 음성 생성 중</string>
+    <string name="lectures.progress.timeline">슬라이드 영상 생성 중</string>
+    <string name="lectures.progress.avatar">Ditto TalkingHead 생성 중</string>
+    <string name="lectures.progress.compose">최종 강의 영상 합성 중</string>
+    <string name="lectures.progress.deploy">Moodle 배포 중</string>
+    <string name="lectures.progress.review">PPT 검토 대기 중 · 승인하면 영상 생성을 이어갑니다.</string>
+    <string name="lectures.progress.completed">강의 생성이 완료되었습니다.</string>
+    <string name="lectures.progress.failed">작업이 중단되었습니다.</string>
+    <string name="lectures.progress.queued">작업 대기 중</string>
+    <string name="lectures.progress.resume">저장된 단계부터 작업 재개 대기 중</string>
+    <string name="lectures.progress.retry">재시도 대기 중</string>
+    <string name="lectures.progress.retry_exhausted">최대 시도 횟수를 초과했습니다.</string>
+    <string name="lectures.progress.cancelled">사용자가 대기 중인 작업을 취소했습니다.</string>
+    <string name="lectures.progress.expand">목표 강의시간에 맞춰 설명을 보강하는 중</string>
+    <string name="lectures.artifact.pending_title">아직 제작 중입니다</string>
+    <string name="lectures.artifact.pending_message">파일 생성이 완료되면 다시 다운로드해 주세요.</string>
+    <string name="lectures.artifact.unavailable_title">다운로드할 수 없습니다</string>
+    <string name="lectures.artifact.unavailable_message">현재 파일이 없습니다. 강의 상태를 확인해 주세요.</string>
+    <string name="lectures.artifact.error_title">상태 확인 실패</string>
+    <string name="lectures.artifact.error_message">네트워크 연결 또는 로그인 상태를 확인한 뒤 다시 시도해 주세요.</string>
+    <string name="lectures.artifact.confirm">확인</string>
+    <string name="lectures.progress.expand_detail">목표 강의시간에 맞춰 설명을 보강하는 중 ({actual}/{target}분, {attempt}/{maximum}회)</string>
 </language>

@@ -13,6 +13,7 @@ from core.lang import (
     resolve_language,
     translate,
 )
+from core.lang.lecture_status import lecture_status_label, lecture_status_message
 
 templates = Jinja2Templates(directory=str(PROJECT_ROOT / "templates"))
 
@@ -47,6 +48,16 @@ def current_language_preference(context: Any) -> str:
     return language_preference(_context_user(context))
 
 
+@pass_context
+def lecture_status_text(context: Any, status: str) -> str:
+    return lecture_status_label(status, current_language(context))
+
+
+@pass_context
+def lecture_progress_text(context: Any, status: str, message: str | None) -> str:
+    return lecture_status_message(status, message, current_language(context))
+
+
 def language_options() -> tuple[tuple[str, str], ...]:
     return ((AUTO_LANGUAGE, "Auto"), *SUPPORTED_LANGUAGES.items())
 
@@ -56,4 +67,6 @@ templates.env.globals.update(
     current_language=current_language,
     current_language_preference=current_language_preference,
     language_options=language_options,
+    lecture_status_text=lecture_status_text,
+    lecture_progress_text=lecture_progress_text,
 )

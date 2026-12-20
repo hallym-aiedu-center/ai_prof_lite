@@ -716,4 +716,36 @@
     <string name="lti.guide_blackboard_login">Blackboardの複数アプリを識別するにはLogin Initiation URLに?client_id=Application_IDを追加してください。</string>
     <string name="lti.guide_canvas_advanced">Canvasコンテンツと権限設定</string>
     <string name="lti.guide_official">公式設定ドキュメント</string>
+    <string name="lectures.status.queued">待機中</string>
+    <string name="lectures.status.running">生成中</string>
+    <string name="lectures.status.completed">完了</string>
+    <string name="lectures.status.failed">失敗</string>
+    <string name="lectures.status.cancelled">キャンセル済み</string>
+    <string name="lectures.status.awaiting_review">レビュー待ち</string>
+    <string name="lectures.status.unknown">不明</string>
+    <string name="lectures.progress.plan">講義構成とクイズを生成中</string>
+    <string name="lectures.progress.images">スライドの視覚資料を生成中</string>
+    <string name="lectures.progress.slides">PowerPointとスライドを生成中</string>
+    <string name="lectures.progress.narration">ナレーション音声を生成中</string>
+    <string name="lectures.progress.timeline">スライド動画を生成中</string>
+    <string name="lectures.progress.avatar">Ditto TalkingHeadアバターを生成中</string>
+    <string name="lectures.progress.compose">最終講義動画を合成中</string>
+    <string name="lectures.progress.deploy">Moodleに公開中</string>
+    <string name="lectures.progress.review">PPTレビュー待ち · 承認すると動画生成を再開します。</string>
+    <string name="lectures.progress.completed">講義の生成が完了しました。</string>
+    <string name="lectures.progress.failed">処理が中断されました。</string>
+    <string name="lectures.progress.queued">処理を待機中</string>
+    <string name="lectures.progress.resume">保存済みの段階から再開待ち</string>
+    <string name="lectures.progress.retry">再試行待ち</string>
+    <string name="lectures.progress.retry_exhausted">最大試行回数を超えました。</string>
+    <string name="lectures.progress.cancelled">待機中の処理がキャンセルされました。</string>
+    <string name="lectures.progress.expand">目標の講義時間に合わせて説明を補強中</string>
+    <string name="lectures.artifact.pending_title">まだ生成中です</string>
+    <string name="lectures.artifact.pending_message">ファイルの生成完了後にもう一度ダウンロードしてください。</string>
+    <string name="lectures.artifact.unavailable_title">ダウンロードできません</string>
+    <string name="lectures.artifact.unavailable_message">ファイルがありません。講義の状態を確認してください。</string>
+    <string name="lectures.artifact.error_title">状態を確認できませんでした</string>
+    <string name="lectures.artifact.error_message">ネットワーク接続またはログイン状態を確認して、再試行してください。</string>
+    <string name="lectures.artifact.confirm">確認</string>
+    <string name="lectures.progress.expand_detail">講義時間に合わせて説明を補強中（{actual}/{target}分、{attempt}/{maximum}回）</string>
 </language>

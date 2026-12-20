@@ -396,6 +396,25 @@ async def test_other_user_cannot_download_lecture_artifacts(client, tmp_path):
         quiz_json={"questions": [{"question": "owner-only-quiz"}]},
     )
 
+    # The status API exposes availability, not filesystem paths, and uses
+    # actual files rather than trusting a persisted path.
+    await update_lecture(lecture_id, pptx_path=str(tmp_path))
+    status = client.get(f"/lectures/{lecture_id}/status")
+    assert status.status_code == 200
+    assert status.json()["artifacts"] == {
+        "pptx": False,
+        "video": True,
+        "audio": False,
+        "avatar": False,
+        "quiz": True,
+    }
+    assert str(video_path) not in status.text
+    assert status.json()["status_label"]
+    assert (
+        client.get(f"/lectures/{lecture_id}/download/video").content
+        == b"owner-only-video"
+    )
+
     client.cookies.clear()
     token = csrf(client.get("/register"))
     response = client.post(
@@ -410,6 +429,7 @@ async def test_other_user_cannot_download_lecture_artifacts(client, tmp_path):
     )
     assert response.status_code == 200
 
+    assert client.get(f"/lectures/{lecture_id}/status").status_code == 404
     for path in (
         f"/lectures/{lecture_id}/download/video",
         f"/lectures/{lecture_id}/quiz.json",

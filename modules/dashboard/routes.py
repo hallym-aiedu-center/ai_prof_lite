@@ -12,6 +12,7 @@ from modules.auth.session import (
 )
 from modules.credentials.service import list_user_credentials
 from modules.lecture.repository import list_lectures
+from modules.lecture.repository_lectures import get_lecture_statistics
 from modules.users.service import get_user
 
 router = APIRouter()
@@ -71,8 +72,9 @@ async def dashboard(request: Request):
         },
     ]
 
-    completed = sum(1 for item in lectures if item["status"] == "completed")
-    running = sum(1 for item in lectures if item["status"] in {"queued", "running"})
+    stats = await get_lecture_statistics(user_id)
+    completed = stats.get("completed", 0)
+    running = stats.get("queued", 0) + stats.get("running", 0)
 
     return templates.TemplateResponse(
         request=request,
