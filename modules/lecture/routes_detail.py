@@ -5,6 +5,8 @@ from fastapi import APIRouter, Form, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 
 from core.jobs.factory import get_queue
+from core.lang import resolve_language
+from core.lang.lecture_status import lecture_status_label, lecture_status_message
 from core.openai.usage import usage_summary
 from core.templates import templates
 from modules.auth.session import (
@@ -21,6 +23,22 @@ from modules.users.service import get_user
 
 router = APIRouter()
 
+ARTIFACT_FIELDS = {
+    "pptx": "pptx_path",
+    "video": "final_video_path",
+    "audio": "narration_path",
+    "avatar": "avatar_path",
+}
+
+
+def _artifact_availability(lecture: dict) -> dict[str, bool]:
+    result = {}
+    for kind, field in ARTIFACT_FIELDS.items():
+        path = lecture.get(field)
+        result[kind] = bool(path and Path(path).is_file())
+    result["quiz"] = lecture.get("quiz_json") is not None
+    return result
+
 
 @router.get("/api/queue-status")
 async def lecture_queue_status(request: Request):
@@ -29,11 +47,16 @@ async def lecture_queue_status(request: Request):
         return JSONResponse({"error": "unauthorized"}, status_code=401)
 
     lectures = await list_lecture_queue_status(user_id=user_id, limit=30)
+    language = resolve_language(request, await get_user(user_id))
     return {
         **_queue_runtime_config(),
         "lectures": [
             {
                 **lecture,
+                "status_label": lecture_status_label(lecture["status"], language),
+                "localized_status_message": lecture_status_message(
+                    lecture["status"], lecture.get("status_message"), language
+                ),
                 "detail_url": f"/lectures/{lecture['id']}",
             }
             for lecture in lectures
@@ -99,11 +122,17 @@ async def lecture_status(
             status_code=404,
         )
 
+    language = resolve_language(request, await get_user(user_id))
     return {
         "id": lecture["id"],
         "status": lecture["status"],
         "progress": lecture["progress"],
         "status_message": lecture["status_message"],
+        "status_label": lecture_status_label(lecture["status"], language),
+        "localized_status_message": lecture_status_message(
+            lecture["status"], lecture.get("status_message"), language
+        ),
+        "artifacts": _artifact_availability(lecture),
         "error_message": lecture["error_message"],
         "moodle_videotracker_cmid": lecture.get("moodle_videotracker_cmid"),
         "completed": (lecture["status"] == "completed"),
@@ -111,14 +140,6 @@ async def lecture_status(
         "awaiting_review": lecture["status"] == "awaiting_review",
         "cancelled": lecture["status"] == "cancelled",
     }
-
-
-ARTIFACT_FIELDS = {
-    "pptx": "pptx_path",
-    "video": "final_video_path",
-    "audio": "narration_path",
-    "avatar": "avatar_path",
-}
 
 
 @router.get("/{lecture_id}/download/{kind}")
@@ -153,7 +174,7 @@ async def download_artifact(
 
     path = Path(lecture[field])
 
-    if not path.exists():
+    if not path.is_file():
         return RedirectResponse(
             url=(f"/lectures/{lecture_id}"),
             status_code=303,

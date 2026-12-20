@@ -32,13 +32,17 @@ python -m pytest tests/test_worker.py
 python -m pytest tests/test_security.py
 ```
 
-코드를 수정한 뒤에는 최소한 아래 세 가지를 확인합니다.
+코드를 수정한 뒤에는 최소한 아래 검사를 실행합니다.
 
 ```bash
 ruff check .
+ruff format --check app.py  # 수정한 Python 파일 경로로 변경
+python -m scripts.check_translations
 python scripts/preflight.py
 python -m pytest
 ```
+
+CI는 변경된 Python 파일의 포맷을 검사합니다. 기존 코드의 대규모 포맷 변경은 기능 수정 PR과 분리해 주세요.
 
 ## Pull Request
 

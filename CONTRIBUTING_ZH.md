@@ -36,6 +36,8 @@ python -m pytest tests/test_security.py
 
 ```bash
 ruff check .
+ruff format --check app.py  # 替换为修改的 Python 文件
+python -m scripts.check_translations
 python scripts/preflight.py
 python -m pytest
 ```

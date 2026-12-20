@@ -81,7 +81,7 @@
             <a href="/lectures/{{ lecture.id }}" class="flex items-center justify-between gap-4 px-6 py-4 hover:bg-slate-50">
                 <div class="min-w-0">
                     <div class="truncate text-sm font-medium">{{ lecture.title }}</div>
-                    <div class="mt-1 truncate text-xs text-slate-500">{{ lecture.status_message or lecture.topic }}</div>
+                    <div class="mt-1 truncate text-xs text-slate-500">{{ lecture_progress_text(lecture.status, lecture.status_message) if lecture.status_message else lecture.topic }}</div>
                 </div>
                 <div class="flex items-center gap-3">
                     <div class="hidden w-28 sm:block">
@@ -95,7 +95,7 @@
                         {% if lecture.status == 'completed' %}bg-emerald-50 text-emerald-700
                         {% elif lecture.status == 'failed' %}bg-rose-50 text-rose-700
                         {% else %}bg-indigo-50 text-indigo-700{% endif %}">
-                        {{ lecture.status }}
+                        {{ lecture_status_text(lecture.status) }}
                     </span>
                 </div>
             </a>

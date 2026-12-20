@@ -293,6 +293,20 @@ async def list_lectures(
         await db.close()
 
 
+async def get_lecture_statistics(user_id: int) -> dict[str, int]:
+    """Count all of this user's lectures, independent of list pagination."""
+    db = await get_connection()
+    try:
+        cursor = await db.execute(
+            "SELECT status, COUNT(*) AS count FROM lectures "
+            "WHERE user_id = ? GROUP BY status",
+            (user_id,),
+        )
+        return {row["status"]: row["count"] for row in await cursor.fetchall()}
+    finally:
+        await db.close()
+
+
 async def list_lecture_queue_status(
     *,
     user_id: int,

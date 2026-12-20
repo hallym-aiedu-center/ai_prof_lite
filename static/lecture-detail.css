@@ -84,3 +84,22 @@
     .lecture-review-footer p { flex-basis: 100%; }
     .lecture-review-footer .mg-button { width: 100%; }
 }
+
+/* SweetAlert-style native dialog: no CDN scripts or inline event handlers. */
+.lecture-artifact-alert {
+    position: fixed; inset: 0; margin: auto; width: 420px;
+    max-width: calc(100vw - 32px); max-height: calc(100vh - 32px);
+    padding: 28px 24px; border: 1px solid var(--mg-border);
+    border-radius: 16px; background: #fff; color: var(--mg-ink);
+    text-align: center; overflow: auto; box-shadow: 0 20px 60px rgb(15 23 42 / 24%);
+}
+.lecture-artifact-alert::backdrop { background: rgb(15 23 42 / 55%); }
+.lecture-alert-icon {
+    display: inline-grid; place-items: center; width: 54px; height: 54px;
+    border: 3px solid #e7b767; border-radius: 50%; color: #a36608;
+    font-size: 30px; font-weight: 600; margin-bottom: 14px;
+}
+.lecture-artifact-alert h2 { font-size: 20px; font-weight: 700; }
+.lecture-artifact-alert p { margin: 10px 0 22px; color: var(--mg-muted); }
+.lecture-artifact-alert button { min-width: 100px; justify-content: center; }
+.lecture-artifact[aria-busy="true"] { cursor: progress; }
